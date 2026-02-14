@@ -5,15 +5,53 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const app = express();
+<<<<<<< HEAD
 const port = process.env.PORT || 3001;
 const JWT_SECRET = process.env.JWT_SECRET || 'sua_chave_secreta_segura';
 
 // 1. CONFIGURAÇÕES GLOBAIS E SEGURANÇA
 app.use(cors({ origin: '*', methods: 'GET,HEAD,PUT,PATCH,POST,DELETE' }));
+=======
+const port = process.env.PORT || 8080;
+
+// ✅ CORREÇÃO: Configuração CORS para múltiplas origens
+app.use(cors({
+  origin: [
+    'https://login-xi-smoky.vercel.app',
+    'http://localhost:3001',
+    'http://localhost:3000'
+  ],
+  credentials: true
+}));
+
+// Middlewares
+app.use(express.static('public'));
+>>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+<<<<<<< HEAD
 // 2. MIDDLEWARE DE AUTENTICAÇÃO CENTRALIZADO
+=======
+const JWT_SECRET = process.env.JWT_SECRET || 'sua_chave_secreta_muito_segura_e_longa_aqui';
+
+// ✅ CORREÇÃO: Configuração única e correta da conexão
+const dbConfig = {
+    host: process.env.MYSQLHOST,
+    user: process.env.MYSQLUSER,
+    password: process.env.MYSQLPASSWORD,
+    database: process.env.MYSQLDATABASE,
+    port: process.env.MYSQLPORT || 3306,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+};
+
+// ✅ Cria pool de conexões
+const pool = mysql.createPool(dbConfig);
+
+// Middleware de Autenticação
+>>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
 const authenticateToken = (req, res, next) => {
     const authHeader = req.headers['authorization'];
     const token = authHeader && authHeader.split(' ')[1];
@@ -27,6 +65,7 @@ const authenticateToken = (req, res, next) => {
     });
 };
 
+<<<<<<< HEAD
 // 3. IMPORTAÇÃO DOS MÓDULOS (Pasta routers)
 const authRoutes = require('./routers/auth');
 const bancoHorasRoutes = require('./routers/bancoHoras');
@@ -82,3 +121,21 @@ app.listen(port, () => {
     console.log(`====================================================`);
 });
 
+=======
+// ... (o restante do código permanece igual)
+
+// Rota de saúde para teste
+app.get('/health', (req, res) => {
+    res.status(200).json({ 
+        status: 'OK', 
+        message: 'Servidor está funcionando',
+        timestamp: new Date().toISOString()
+    });
+});
+
+// Inicia o Servidor
+app.listen(port, () => {
+    console.log(`Servidor Node.js rodando na porta ${port}`);
+    console.log('Conectado ao banco de dados MySQL no Railway');
+});
+>>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
