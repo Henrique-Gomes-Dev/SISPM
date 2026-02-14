@@ -1,738 +1,498 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-/*   essa função busca la no goggle fontes  */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Montserrat", sans-serif;
-    /*essa função busca la no goggle fontes*/
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Montserrat", sans-serif;
 }
 
 body {
-    display: flex;
-    /*essa função posibilita flexbilizar um layout resposivo*/
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    /*essa função faz com quer body com 100vh ocupe todo tela*/
-    overflow: hidden;
-    /*background: linear-gradient(to left, #3A438A, #443C9E, #1D1478, #5A5AE6, #28316B);/*essa função tem poder de pegar varias cores e fazer a troca gradativamente */
-    background-image: url(../assets/bandeiaJuazeiro.jpg);
-    background-size: 100% 100%;
-    margin-left: 19%;
-    /*o atributo 'to bottom' faz com quer a cor comence a fazer a mudaçã de baixo para cima */
-    position: relative;
-    color: wheat;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: url("../assets/bandeiaJuazeiro.jpg") no-repeat center/cover;
 }
+/*
+#esuqerdo{
 
-/* AQUI ESSA EFEITO DE ESTRALA NO FUNDO DA PAGINA FOI DESABILITADO
- .estrelas{
-    position: fixed;
-    /*----atenção----
-           quando eu fixo minha posição nesse efeito de tela de fundo, acabo bloqueado meu chekbox e link, ele fica inclicavel,
-           para desbloquear sera preciso ir ate a classe onde esta o chekbox e o link, e colocar a função z-index:1;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:  
-    radial-gradient(1px 1px at 25% 15%, #fff, transparent),  nessa função irei colocar minhas estralas
-    radial-gradient(1px 1px at 55% 45%, #fff, transparent),
-    radial-gradient(2px 2px at 15% 55%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 88% 60%, #fff, transparent),
-    radial-gradient(1px 1px at 89% 75%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 39% 10%, #fff, transparent),
-    radial-gradient(2px 2px at 5% 35%, #fff, transparent),
-    radial-gradient(1px 1px at 65% 85%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 40% 5%, #fff, transparent);
-
- }
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  z-index: 0;
+  margin-top: 30%;
+  border-radius:50px;
+  background-color: #ed2a2a;
+  box-shadow: 0px 4px 20px 0px blue;
+}
 */
-.formulario {
-    position: absolute;
-    display: inline-block;
-    width: 900px;
-    height: 80%;
-    margin-top: 1%;
-    margin-right: 25%;
-    background-color: white;
-    border: 2px solid black;
-    backdrop-filter: blue 40px;
-    backdrop-filter: 10px;
-    /*diar a cor pouco mais clarinha de efeito*/
-    box-shadow: 2px 2px 10px 1px  black;
-    border-radius: 0 0 0 0;
-    padding: 35px;
-  
-
+.login-container {
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  z-index: 1;
+  border-radius:30px;
+  background-color: #ffff;
+  box-shadow: 0px 4px 20px 0px blue;
+ 
 }
 
-/*AQUI BOTAO CADASTRAR*/
-#bot-voltar .cadastrar {/*botao cadastrar*/
-    display: inline-block; /* Para que possa ter largura e altura */
-    position: absolute;
-    text-align: center;
-    padding: 10px 20px;
-    background-color: blue; /* Exemplo de cor para a tag 'a' */
-    margin-left: 8%;
-    margin-top: 45.5%;
-    width: 39%;
-   height: 5%;
-   border: none;
-   outline: none;
-     border-radius: 7px;
-    cursor: pointer;
-    color: black;
-    font-weight: bold;
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    line-height: 10px;/*move texto dentro do botao*/
-    
-
+.login-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 30px 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  text-align: center;
 }
 
-.cadastrar:hover {
-    background-color: rgb(6, 6, 104);
+.logo-pm {
+  width: 80px;
+  height: auto;
+  margin-bottom: 10px;
 }
 
-
-
-
-
-.formulario button {
-    display: inline-block;
-    position: absolute;
-    margin-top: 45%;
-    width: 39%;
-    height: 39px;
-    left: 53%;
-    border-radius: 7px;
-    border: none;
-    background-color:  blue;
-    outline: none;
-    /*remover linha ao redor*/
-    cursor: pointer;
-    color: black;
-    font-weight: bold;
-    font-size: 15px;
-    font-weight: 600;
-    /*coloca um tom mais forte na cor*/
+.login-box h1 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  color: #222;
 }
 
-
-
-.formulario button:hover {
-    background-color: rgb(6, 6, 104);
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-
-.formulario h1 {
-    font-size: 25px;
-   
-    font-weight: 600;
-    margin-left: 25%;
-    margin-top: 10%;
-    color: black;
-    text-align: center;
-    font-weight: bold;
+.label {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
 }
 
-
-
-h1{
-    display: block;
-    position: absolute;
-    margin-top: 100%;
-    margin-left: 5%;
-
+select,
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
 }
 
-option{
-    display: inline;
-    position: absolute;
-    margin-left: -6%;
-    cursor: pointer;
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px 10px;
 }
 
-
-
-select{
-    position: absolute;
-    background-color:  rgba(232, 245, 252, 0.849);
-    box-shadow: 0 4px 8px blue;
-    color: black;
-    margin-left: 7%;
-    font-weight: bold;
-    width: 80%;
-    height: 5%;
-    margin-top: 17%;
-    border-radius: 4px;
-    box-shadow: rgba(0, 0, 0, 0);
-    cursor: pointer;
-    
+.input-group i {
+  color: #007bff;
+  font-size: 18px;
 }
 
-
-
-.formulario a {
-    position: absolute;
-    display: block;
-    margin-left: 49%;
-    margin-top: 40%;
-    color: black;
-    font-weight: bold;
-
+.input-group input {
+  border: none;
+  flex: 1;
+  outline: none;
+  font-size: 14px;
 }
 
-.formulario p {
-    position: absolute;
-    margin-left: 27.2%;
-    margin-top: 40%;
-    color: black;
-    font-weight: bold;
-
+.link {
+  text-align: right;
+  font-size: 13px;
+  color: #007bff;
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
 }
 
-.input{
-    display: inline-block;
-    position: absolute;
-    margin-top: 23%;
-    width: 89%;
-    margin-left: 25%;
-    
-
-    
+.button-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-
-
-.formulario input {
-    display: block;
-    position: relative;
-    margin-bottom: 20px;
-    width: 85%;
-    right: 15%;
-    height: 45px;
-    border: none;
-    border-radius: 10px;
-    outline: none;
-    color: black;
-    background-color:  rgba(232, 245, 252, 0.849);
-    box-shadow: 0 4px 8px blue;
-    border-radius: 0px 10px 10px 0px;
-    font-size: 16px;
-    padding: 0 20px;
+.btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
 }
 
-.formulario input::placeholder {
-    /* essa função consigo trocar a cor do texto que esta no imput*/
-    position: absolute;
-    color: black;
-    font-weight: bold;
-    /*texto em negrito*/
-    margin-left: 2%;
-
+.btn.primary {
+  background: #007bff;
+  color: white;
 }
 
+.btn.secondary {
+  background: #ccc;
+  color: #222;
+}
 
+.btn:hover {
+  opacity: 0.9;
+}
 
 .message {
-    padding: 15px;
-    margin-top: 53%; /* Espaçamento abaixo do formulário */
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    font-size: 16px;
-    color: white; /* Cor do texto padrão para mensagens */
-    width: 80%; /* Largura da mensagem */
-    max-width: 1200%; /* Largura máxima */
-    position: relative; /* Posicionamento em relação ao fluxo normal */
-    left: 30%; /* Ajuda a centralizar */
-    transform: translateX(-50%); /* Centraliza horizontalmente */
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    z-index: 999; /* Garante que fique acima de outros elementos, mas abaixo do loading */
-    display: none; /* Por padrão, a div de mensagem deve estar oculta, o JS a mostrará */
+  margin-top: 45%;
+  margin-left: -33%;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  width: 30%;
+  height: 40%;
+  border-radius:30px;
+  background: blue;
+  box-shadow: 0px 4px 20px 0px rgb(33, 18, 240); 
+  display: none;
+ 
 }
+.message.success { color: #FFFF; }
+.message.error { color: red; }
 
-.message.success {
-    padding: 15px;
-    margin-top: 53%; /* Espaçamento abaixo do formulário */
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    font-size: 16px;
-    color: white; /* Cor do texto padrão para mensagens */
-    width: 80%; /* Largura da mensagem */
-    max-width: 1200%; /* Largura máxima */
-    position: relative; /* Posicionamento em relação ao fluxo normal */
-    left: 30%; /* Ajuda a centralizar */
-    transform: translateX(-50%); /* Centraliza horizontalmente */
-    background-color: #4CAF50; /* Verde para sucesso */
-    border: 1px solid #388E3C;
-    z-index: 999; /* Garante que fique acima de outros elementos, mas abaixo do loading */
-    display: none;
-}
-
-.message.error {
-    margin-top: 53%; /* Espaçamento abaixo do formulário */
-    border-radius: 8px;
-    text-align: center;
-    font-weight: bold;
-    font-size: 16px;
-    color: white; /* Cor do texto padrão para mensagens */
-    width: 80%; /* Largura da mensagem */
-    max-width: 1200%; /* Largura máxima */
-    position: relative; /* Posicionamento em relação ao fluxo normal */
-    left: 30%; /* Ajuda a centralizar */
-    transform: translateX(-50%); /* Centraliza horizontalmente */
-    background-color: red; /* Verde para sucesso */
-    border: 1px solid #388E3C;
-    z-index: 999; /* Garante que fique acima de outros elementos, mas abaixo do loading */
-    display: none;
-}
-    
-    /* Adicione uma animação de pulsação ou spinner aqui se quiser algo mais avançado */
-
-
-.bxs-user {
-    display: inline-block;
-    position: absolute;
-    color: black;
-    font-size: 150%;
-    margin-top: 25%;
-    margin-left: 20%;
-}
-
-.bxs-lock-alt {
-    display: inline-block;
-    position: absolute;
-    color: black;
-    font-size: 150%;
-    margin-top: 25%;
-    margin-left: 20%;
-}
-
-
-
-
-
-
-
-
-/*
-.bxs-lock-alt {
-    display: inline-block;
-    position: absolute;
-    margin-top: -8%;
-    margin-left: -25%;
-    font-size: 150%;
-    color: black;
-}
-*/
-
-
-.link-registro p {
-    margin-top: 50%;
-    color: black;
-    left: 13%;
-    font-weight: bold;
-}
-
-.link-registro a {
-    display: inline-block;
-    position: absolute;
-    margin-left: 55%;
-    margin-top: 50%;
-    text-decoration: none;
-    color: black;
-    width: 90px;
-    height: 20px;
-    white-space: nowrap;
-    /*remove quebra de linha de uma palavra*/
-    background: transparent;
-    border-radius: 7px;
-    text-shadow: 10px;
-    font-weight: bold;
-
-}
-
-.link-registro a:hover {
-    color: rgb(57, 192, 57);
-
-}
-
-.label{
-    display: block;
-    position: absolute;
-    font-size: 15px;
-    color: black;
-    top: 20.2%;
-    left: 11%;
-}
-
-
-option{
-    color: black;
-    font-weight: bold;
-}
-
-
-
-
-.formulario .logo-pm {
-    display: block;
-    position: absolute;
-    width: 14%; /* Largura da logo */
-    /* Garante que não exceda 90% da largura do contêiner */
-    height: auto; /* Mantém a proporção */
-    margin: 20px auto; /* Centraliza a logo horizontalmente dentro de sua coluna */
-    margin-top: -3.5%;
-    opacity: 1; /* Removido a transparência para melhor visibilidade */
-    margin-left: 35%;
-    box-shadow: 0px 0px 0px 0px #ffff;
-       border: 2px solid #ffff;
-    border-radius: 0px 0 0 0px ;
-}
-
-
-img{
-    display: inline-block;
-    position: absolute;
-    width: 30%;
-    height: 100.5%;
-    margin-left: -34.2%;
-    margin-top: -4.1%;
-    opacity: 80%;
-    border-radius: 20px 0 0 20px;
-    border: 2px solid black;
-    box-shadow: 2px 2px 10px 1px  black;
-}
-
-
-.pre{
-    display: inline-block;
-    position: absolute;
-    width: 30%;
-    height: 100.5%;
-    margin-left: 96.5%;
-    margin-top: -4.1%;
-    opacity: 80%;
-    border-radius: 0 20px 20px 0;
-    border: 2px solid black;
-     box-shadow: 2px 2px 10px 1px  black;
-}
-
-
-
-
-@media screen and (max-width:675px) {
-    .link-registro a {
-        top: 23.3%;
-        display: block;
-        position: absolute;
-    }
-
-    .formulario .chekbox {
-        bottom: 34%;
-        display: block;
-        position: absolute;
-
-    }
-
-}
-
-/* --- Media Query para Tablets e Celulares (telas com até 768px de largura) --- */
-@media screen and (max-width: 768px) {
-    /* 1. Mude o layout do body para empilhar os elementos */
-    body {
-        display: block; /* Mude para block para que o formulário ocupe a largura total */
-        padding: 10px; /* Reduza o padding em telas menores */
-    }
-
-    /* 2. Centralize o formulário e faça ele ocupar toda a largura */
-    .formulario {
-        width: 100%; /* Ocupa 100% da largura disponível */
-        max-width: 100%; /* Garante que não vaze */
-        /* Remova display: flex do .formulario se os filhos dele devem se empilhar
-           ou ajuste para que a direção seja coluna se for o caso
-        */
-        flex-direction: column;
-        justify-content: flex-start;
-    }
-    
-    /* 3. Esconda as logos laterais para ganhar espaço */
-    .logo-lateral-esquerda,
-    .logo-lateral-direita {
-        display: none;
-    }
-
-    /* 4. Ajuste os inputs e o select para ocuparem a largura total */
-    .formulario input,
-    .formulario select,
-    .formulario button {
-        width: 100%;
-        margin: 10px 0; /* Espaçamento entre os campos */
-    }
-}
-
-
-/* --- Media Query para Celulares menores (telas com até 480px de largura) --- */
-@media screen and (max-width: 480px) {
-    /* 1. Ajuste fontes e padding para ficarem menores */
-    .formulario {
-        padding: 15px;
-    }
-    .formulario h1 {
-        font-size: 20px;
-    }
-    .formulario input,
-    .formulario select,
-    .formulario button {
-        height: 40px; /* Altura menor para campos */
-        font-size: 14px;
-    }
-    
-    /* 2. Ajuste o espaçamento de todos os elementos para telas menores */
-    .formulario p, .formulario a, .formulario label {
-        font-size: 12px;
-    }
-    .caixa-lembrar {
-        flex-direction: column; /* Empilha os elementos 'Lembre-me' */
-    }
-}
-
-@media screen and (max-width:500px) {
-    .link-registro a {
-        top: 15.4%;
-        display: block;
-        position: absolute;
-    }
-
-    .formulario .chekbox {
-        top: 35.7%;
-        display: block;
-        position: absolute;
-
-    }
-}
-
-@media screen and (max-width:400px) {/*s8 tela */
-
-    /*taanho da tela samsung s8*/
-    .link-registro a {
-        margin-top: 56%;
-
-    }   
-
-    .formulario .chekbox {
-        margin-top: 4%;
-        
-
-    }
-}
-
-
-    
-@media screen and (max-width:420px) {/*s9 tela */
-
-    /*taanho da tela samsung s9*/
-    .link-registro a {
-        margin-top: 62%;
-
-    } 
-
-
-    .formulario .chekbox {
-        margin-top: 17%;
-        
-
-    }
-    
-}
-
-
-
-@media screen and (max-width: 1500px){/* demisao ajustada para tela de notebook 15' polegadas*/
-    
-   .formulario{
-   position: absolute;
-    display: inline-block;
-    width: 700px;
-    height: 80%;
-    margin-top: 1%;
-    margin-right: 25%;
-    background-color: white;
-    border: 2px solid black;
-    backdrop-filter: blue 40px;
-    backdrop-filter: 10px;
-    /*diar a cor pouco mais clarinha de efeito*/
-    box-shadow: 2px 2px 10px 1px  black;
-    border-radius: 0 0 0 0;
-    padding: 35px;
+.loading-message {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+  color: #555;
   
+  
+}
+
+/* === Carrossel lateral === */
+#carousel {
+  left: 6.8%;
+  top: 16.2%;
+  width: 100%;      /* largura lateral */
+  height: 67.3%;
+  overflow: hidden;
+  border-radius: 20px 0 0 20px;
+  border: 2px solid black;
+  box-shadow: 2px 2px 10px 1px black;
+  z-index: 2; /* fica atrás do formulário */
+}
+
+#carousel .slides {
+  display: flex;
+  width: 300%; /* 3 imagens */
+  height: 100%;
+  animation: slide 12s infinite;
+}
 
 
+
+#carousel .Imagem1{
+  width: 40%;
+  height: 100%;
+  margin-left: -4%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+
+#carousel .Imagem2{
+  width: 40%;
+  height: 100%;
+  margin-left: 25%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+.layout-wrapper{
+  position: absolute;
+  height: -10%;
+
+  z-index: 0;
+}
+
+
+
+/* Animação de transição */
+@keyframes slide {
+  0% { transform: translateX(0%); }
+  30% { transform: translateX(0%); }
+  33% { transform: translateX(-100%); }
+  63% { transform: translateX(-100%); }
+  66% { transform: translateX(-200%); }
+  96% { transform: translateX(-200%); }
+  100% { transform: translateX(0%); }
+}
+
+
+/* 📱 Responsividade */
+@media (max-width: 480px) {
+  .login-box {
+    padding: 20px 15px;
   }
-img{
-    display: inline-block;
-    position: absolute;
-    width: 30%;
-    height: 100.5%;
-    margin-left: -35%;
-    margin-top: -5.3%;
-    opacity: 80%;
-    border-radius: 20px 0 0 20px;
-    border: 2px solid black;
-    box-shadow: 2px 2px 10px 1px  black;
-}
-.pre{
-    display: inline-block;
-    position: absolute;
-    width: 30%;
-    height: 100.5%;
-    margin-left: 95.3%;
-    margin-top: -5.3%;
-    opacity: 80%;
-    border-radius: 0 20px 20px 0;
-    border: 2px solid black;
-     box-shadow: 2px 2px 10px 1px  black;
-}
-    .formulario h1 {
-    font-size: 25px;
-   
-    font-weight: 600;
-    margin-left: 22%;
-    margin-top: 10%;
-    color: black;
-    text-align: center;
-    font-weight: bold;
+  .login-box h1 {
+    font-size: 18px;
+  }
+  .btn {
+    font-size: 13px;
+    padding: 8px;
+  }
+@media (max-width: 1024px) {
+  #carousel {
+    width: 35%;
+    left: 3%;
+    top: 14%;
+    height: 65%;
+  }
 }
 
-.formulario button {
-    display: inline-block;
-    position: absolute;
-    margin-top: 45%;
-    width: 39%;
-    height: 35px;
-    left: 53%;
-    border-radius: 7px;
-    border: none;
-    background-color:  blue;
-    outline: none;
-    /*remover linha ao redor*/
-    cursor: pointer;
-    color: black;
-    font-weight: bold;
-    font-size: 15px;
-    font-weight: 600;
-    /*coloca um tom mais forte na cor*/
+/* Tablet pequeno (até 768px) */
+@media (max-width: 768px) {
+  .formulario {
+    width: 90%;
+    margin: 0 auto;
+  }
+
+  #carousel {
+    width: 40%;
+    left: 2%;
+    top: 12%;
+    height: 60%;
+  }
+}
+#carousel img {
+  display: block;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: none !important;
+  border: none !important;
+  opacity: 0.95;
 }
 
+/* --------- Pequenas melhorias no z-index para manter o formulário acima ---------- */
+.formulario { z-index: 3 !important; }
+#carousel { z-index: 1 !important; }
 
+/* --------- Breakpoints --------- */
 
-#bot-voltar .cadastrar {/*botao cadastrar*/
-    position: absolute;
-    display: inline-block;
-    margin-left: 8%;
-    margin-top: 45%;
-    width: 39%;
-   height: 35px;
-    
+/* Large tablets / laptops menores */
+@media (max-width: 1200px) {
+  body { margin-left: 10% !important; }
+  #carousel { width: 34% !important; left: 4% !important; top: 13% !important; height: 70% !important; }
+  .formulario { width: 760px !important; margin-right: 6% !important; }
 }
 
-.formulario .logo-pm {
-  margin-top: -3.4%;
-   
+/* Tablets */
+@media (max-width: 1024px) {
+  body { margin-left: 6% !important; }
+  #carousel { width: 36% !important; left: 3% !important; top: 12% !important; height: 68% !important; }
+  .formulario { width: 700px !important; margin-right: 4% !important; }
 }
 
-.label{
-    display: block;
-    position: absolute;
-    font-size: 15px;
-    color: black;
-    margin-top: 4.7%;
-    left: 12%;
+/* Pequenos tablets / grandes celulares */
+@media (max-width: 768px) {
+  /* transforma o fluxo em coluna para ficar legível no mobile */
+  body {
+    display: block !important;
+    margin-left: 0 !important;
+    padding: 18px !important;
+    min-height: auto !important;
+  }
+
+  /* carrossel vira banner em cima */
+  #carousel {
+    position: relative !important;
+    width: 100% !important;
+    height: 200px !important;
+    left: 0 !important;
+    top: 0 !important;
+    margin: 0 0 18px 0 !important;
+    border-radius: 12px !important;
+  }
+
+  /* formulario centralizado e fluido */
+  .formulario {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 520px !important;
+    margin: 0 auto !important;
+    height: auto !important;
+    padding: 22px !important;
+    border-radius: 10px !important;
+  }
+
+  /* campos passam a ocupar largura total e deixam de usar posicionamento absoluto */
+  .formulario input,
+  .formulario select,
+  .formulario button {
+    width: 100% !important;
+    margin: 10px 0 !important;
+    position: static !important;
+    right: auto !important;
+    left: auto !important;
+  }
+
+  /* evita ícones posicionados que atrapalham; escondemos ícones decorativos no mobile */
+  .div1user, .div2cadeado, .bxs-user, .bxs-lock-alt {
+    display: none !important;
+  }
+
+  .formulario h1 {
+    margin-top: 6px !important;
+    margin-left: 0 !important;
+    text-align: center !important;
+  }
 }
 
-
-.formulario a {
-    position: absolute;
-    display: block;
-    margin-left: 46%;
-    margin-top: 40%;
-    color: black;
-    font-weight: bold;
-
+/* Celulares médios */
+@media (max-width: 600px) {
+  #carousel { height: 160px !important; }
+  .formulario { padding: 16px !important; }
+  .formulario .logo-pm { width: 64px !important; margin-left: 0 !important; margin-top: 0 !important; }
+  #bot-voltar .cadastrar, .formulario button { width: 48% !important; left: auto !important; margin-top: 10px !important; }
 }
 
-.formulario input {
-    display: block;
-    position: relative;
-    margin-bottom: 20px;
-    width: 83.5%;
-    right: 14.3%;
-    height: 45px;
-    border: none;
-    border-radius: 10px;
-    outline: none;
-    color: black;
-    background-color:  rgba(232, 245, 252, 0.849);
-    box-shadow: 0 4px 8px blue;
-    border-radius: 0px 10px 10px 0px;
-    font-size: 16px;
-    padding: 0 20px;
+/* Celulares pequenos - prioriza o formulário */
+@media (max-width: 480px) {
+  #carousel { display: none !important; } /* opcional: oculta o carrossel em telas bem pequenas */
+  .formulario {
+    width: 100% !important;
+    padding: 14px !important;
+    margin: 8px !important;
+  }
+  .formulario h1 { font-size: 18px !important; }
+  .formulario input, .formulario select { font-size: 14px !important; }
+  #bot-voltar .cadastrar, .formulario button { width: 48% !important; }
+}
+}
+/* === WRAPPER: mantém carrossel + formulário alinhados e resistentes ao zoom === */
+.layout-wrapper {
+  width: 100%;
+  max-width: 1200px;        /* largura máxima do conjunto */
+  margin: 0 auto;           /* centraliza na tela */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;                /* espaço entre carrossel e formulário */
+  padding: 12px;
+  box-sizing: border-box;
+  z-index: 0;
 }
 
-.bxs-user {
-    display: inline-block;
-    position: absolute;
-    color: black;
-    font-size: 150%;
-    margin-top: 25%;
-    margin-left: 20%;
+/* Tornamos os filhos relativos dentro do wrapper (para não interferir em outros estilos globais) */
+.layout-wrapper #carousel {
+  position: relative !important;
+  width: 46% !important;    /* proporção do carrossel no conjunto */
+  min-width: 320px;
+  height: auto;
+  max-height: calc(100vh - 80px);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 2px 2px 12px rgba(0,0,0,0.25);
+  z-index: 1;
 }
 
-.bxs-lock-alt {
-    display: inline-block;
-    position: absolute;
-    color: black;
-    font-size: 150%;
-    margin-top: 25%;
-    margin-left: 20%;
+.layout-wrapper .formulario {
+  position: relative !important;
+  width: 44% !important;    /* proporção do formulário no conjunto */
+  min-width: 320px;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 28px !important; /* mantém o espaçamento interno do seu form */
+  box-sizing: border-box;
+  z-index: 1;
 }
 
-.div1user{
-display: inline-block;
-  position: absolute;
-  background-color:  rgba(232, 245, 252, 0.849);
-  width: 5%;
-  height: 8.8%;
-  margin-left: 7.3%;
-  margin-top: 23.1%;
-  box-shadow: 0 4px 8px blue;
-   border-radius: 10px 0px 0px 10px;
-  border: solid rgba(232, 245, 252, 0.849);;
-  border-left: rgba(232, 245, 252, 0.849);;
-  border-top: black;
-
+/* garante que as imagens do carrossel não herdem o img{position:absolute} global */
+#carousel img {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: cover;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  border: none !important;
+  opacity: 0.95;
 }
 
-.div2cadeado{
-display: inline-block;
-  position: absolute;
-  background-color:  rgba(232, 245, 252, 0.849);
-  width: 5%;
-  height: 8.8%;
-  margin-left: 7.2%;
-  margin-top: 32.4%;
-  box-shadow: 0 4px 8px blue;
-   border-radius: 10px 0px 0px 10px;
- border: solid rgba(232, 245, 252, 0.849);
-  border-left: rgba(232, 245, 252, 0.849);
-  border-top: black;
-  
+/* slides flex e animação (mantém seu comportamento anterior) */
+#carousel .slides {
+  display: flex;
+  width: 300%;
+  height: 100%;
+  animation: slide 12s infinite;
 }
 
+/* === Responsividade: o conjunto escala junto e não 'separa' no zoom === */
+
+/* grandes tablets / laptops menores */
+@media (max-width: 1200px) {
+  .layout-wrapper { max-width: 1000px; gap: 20px; }
+  .layout-wrapper #carousel { width: 44% !important; }
+  .layout-wrapper .formulario { width: 48% !important; }
+}
+
+/* tablets / telas médias */
+@media (max-width: 900px) {
+  .layout-wrapper { max-width: 820px; gap: 18px; padding: 10px; }
+  .layout-wrapper #carousel { width: 40% !important; min-width: 300px; }
+  .layout-wrapper .formulario { width: 55% !important; min-width: 300px; }
+}
+
+/* celulares médios: empilha (carrossel em cima, formulário abaixo) */
+@media (max-width: 768px) {
+  .layout-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 10px;
+  }
+
+  /* carrossel vira banner em cima */
+  .layout-wrapper #carousel {
+    width: 100% !important;
+    height: 180px;
+    max-height: none;
+    margin: 0;
+    border-radius: 12px;
+  }
+
+  .layout-wrapper .formulario {
+    width: 100% !important;
+    padding: 18px !important;
+    margin: 0 !important;
+  }
+
+  /* campos passam a ocupar 100% e removemos posicionamentos absolutos conflitantes */
+  .formulario input,
+  .formulario select,
+  .formulario button {
+    width: 100% !important;
+    margin: 10px 0 !important;
+    position: static !important;
+    right: auto !important;
+    left: auto !important;
+  }
+
+  /* esconde ícones posicionados que atrapalham no mobile */
+  .div1user, .div2cadeado, .bxs-user, .bxs-lock-alt {
+    display: none !important;
+  }
+}
+
+/* celulares pequenos: prioriza o formulário (opcional, se quiser ocultar o carrossel no XS)
+   se preferir manter o carrossel, remova display:none abaixo */
+@media (max-width: 480px) {
+  #carousel { display: none !important; }
+  .formulario { width: 100% !important; padding: 14px !important; }
 }

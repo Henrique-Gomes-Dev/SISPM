@@ -1,740 +1,338 @@
 @import url('https://fonts.googleapis.com/css2?family=Montserrat+Alternates:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
-/*   essa função busca la no goggle fontes  */
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: "Montserrat", sans-serif;
-    /*essa função busca la no goggle fontes*/
 }
 
 body {
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 100vh; /* Garante que o body ocupe a altura total da viewport */
+    min-height: 100vh;
     padding: 20px;
-    /* overflow: hidden; /* Mantenha isso se quiser evitar barras de rolagem desnecessárias */
-
-    background-image: url('../assets/bandeiaJuazeiro.jpg');
-    background-size: 100%; /* Mude de 100% 100% para cover */
+    background-color: #ffff;
+   /* background-image: url('../assets/bandeiaJuazeiro.jpg');*/
+    background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
-    background-attachment: fixed; /* Opcional: Para manter o fundo fixo ao rolar */
+    background-attachment: fixed;
 }
 
+/* Container principal responsivo */
+.formulario {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 600px;
+    background-color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 15px 32px rgba(0, 0, 0, 0.842);
+    border-radius: 16px;
+    padding: 30px;
+    position: relative;
+    margin: 20px auto;
+}
+
+.formulario h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 600;
+    text-align: center;
+    color: black;
+    margin-bottom: 30px;
+}
+
+.img-top {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: clamp(60px, 8vw, 100px);
+    height: auto;
+    opacity: 0.8;
+}
+
+/* Sistema de grid responsivo */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 60px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+/* Foto container responsivo */
 .foto-container {
-  width: 180px; /* Largura aproximada de uma foto 3x4, ajuste conforme necessário */
-  height: 190px; /* Altura aproximada de uma foto 3x4, ajuste conforme necessário */
-  border: 5px dashed  rgba(13, 172, 97, 0.1);
-  border-radius: 5px;
-  margin-left: 64%;
-  margin-top: 8%;
-  display: flex;
-  justify-content: center;
-  justify-self: center;
-  align-items: center;
-  overflow: hidden; /* Garante que a imagem não "vaze" do container */
-  position: absolute;
-  cursor: pointer;
-  box-shadow: 0 4px 8px blue;
-}
-
-.foto-container img {
-max-width: 100%; 
-margin-left: -73%;
-margin-top: -30%;/* Garante que a imagem não ultrapasse a largura do contêiner /
-max-height: 100%; / Garante que a imagem não ultrapasse a altura do contêiner /
-display: block; / Remove espaços extras abaixo da imagem */
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: clamp(120px, 15vw, 180px);
+    height: clamp(130px, 16vw, 190px);
+    border: 3px dashed rgba(13, 172, 97, 0.3);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0, 0, 255, 0.3);
+    background: white;
 }
 
 .foto-label {
-  display: block;
-  width: 100%;
-  height: 100%;
-  text-align: center;
-  line-height: 200px; /* Alinha o texto verticalmente, se necessário */
-
-}
-
-.foto-container  #foto{
-    color: black;
-    background-color: #f44336;
-}
-
-.placeholder {
-  font-size: 14px;
-}
-
-#input-foto {
-  /* Esconde o input de arquivo original, mas o mantém funcional */
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    color: #666;
+    font-size: clamp(0.8rem, 2vw, 1rem);
 }
 
 .foto-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* Faz a imagem cobrir o espaço sem distorcer */
-  display: none; /* Esconde a imagem inicialmente */
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
 }
 
-
-
-
-img{
+#input-foto {
     position: absolute;
-    display: inline-block;
-    width: 10%;
-    opacity: 80%;
-}
-
-.img-top{
-    position: absolute;
-    display: block;   
-    top: 10%;
-    left: -10%;
-    width: 10%;
-}
-
-
- .formulario{/*teforme esta ajustado na dimesao de tela de tv de 40' polegadas*/
-    width: 900%;
-    max-width: 98%;
-    height: 1200px;
-    position: static;
-    background-color: white;
-    border: 1px solid rgb(255, 255, 255, 0.2);;
-    backdrop-filter: blue 40px;
-    backdrop-filter: 10px;/*diar a cor pouco mais clarinha de efeito*/
-    box-shadow: 0 15px 32px rgba(0, 0, 0, 0.842);
-    border-radius: 16px;
-    padding: 35px;
-  
-
-
- }
-
-  .formulario h2{
-    position: absolute;
-    display: inline-block;
-    font-size: 25px;
-    font-weight: 600;
-    margin-left: 7%;
-    margin-top: 2.0%;
-    text-align: center;
-    color: black;
- }
-
- .caixa-fornulario{
-    position: relative ;
-    margin-bottom: 30px;
-                                                                      
- }
-
- .formulario input{
-    width: 20%;
-    display: block;
-    margin-bottom: 15px;
-    margin-left: 5%;
-    height: 50px;
-    border: none;
-    border-radius: 10px;
-    outline: none;
-    color: black;
-    background-color: rgba(13, 172, 97, 0.1);
-    font-size: 16px;
-    padding: 0 20px;
- 
- }
-
- .formulario input::placeholder{/* essa função consigo trocar a cor do texto que esta no imput*/
-    color: black;
-    
-
-}
-
-
-textarea {
-    position: absolute;
-    display: inline-block;
-    background-color: rgba(13, 172, 97, 0.1);
-    font-family: "Times New Roman", serif; /* Ou outra fonte serifada */
-  font-size: 16px;
-  line-height: 1.5; /* Espaçamento entre linhas */
-  border: 1px solid #ccc; /* Adiciona uma borda */
-  padding: 10px; /* Adiciona espaço interno */
-  width: 400px; /* Largura da caixa */
-  height: 200px; /* Altura da caixa */
-  resize: none; /* Impede o redimensionamento pelo usuário */
-  overflow: auto; /* Adiciona barras de rolagem se o texto exceder o tamanho */
-}
-
-
-.caixa-fornulario i{
-    position: absolute;
-    right: 20px;
-    font-size: 20px;
-    top: 25%;
-
-
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
 }
 
 
 #nomeComp{
-    position: absolute;
-    display: inline-block;
-    width: 65%;
+ width: 87%;
+  
+}
+/* Campos de entrada responsivos */
+.formulario input,
+.formulario textarea,
+.formulario select {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid rgba(13, 172, 97, 0.2);
+    border-radius: 10px;
+    outline: none;
     color: black;
-    margin-top: 8%;
-    margin-left: 3%;
-    box-shadow: 0 4px 8px blue;
+    background-color: rgba(13, 172, 97, 0.1);
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 255, 0.1);
 }
 
+.formulario input:focus,
+.formulario textarea:focus,
+.formulario select:focus {
+    border-color: blue;
+    box-shadow: 0 4px 8px rgba(0, 0, 255, 0.3);
+}
 
-#vicios{
-    position: absolute;
-    display: inline-block;
-    width: 20%;
-    margin-top: 32%;
-    margin-left: 33.5%;
+.formulario input::placeholder {
+    color: #666;
+}
+
+/* Textarea específico */
+textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-family: "Montserrat", sans-serif;
+    line-height: 1.5;
+}
+
+/* Selects específicos */
+select {
+    background-color: rgba(232, 245, 252, 0.849);
     color: black;
-    box-shadow: 0 4px 8px blue;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-
-
-
-.bxs-wallet{
-     position: absolute;
-     display: inline-block;
-    margin-top: 10.5%;
-    margin-left: 28%;
-    color: blue;
-}
-
-
-.bxs-group{
-    position: absolute;
-     display: inline-block;
-    margin-top: 2.3%;
-    margin-left: -7%;
-    color: blue;
-}
-
-.bxs-clinic{
-    position: absolute;
-    display: inline-block;
-    color: blue;
-    margin-left: 28%;
-    margin-top: -10%;
-}
-
-
-
-.bx-file-find{
-     position: absolute;
-     display: inline-block;
-    margin-top: 38%;
-    margin-left: -7%;
-    color: blue;
-}
-
-
-#informacao{  
-    display: inline-block;
-    position: absolute;
-    width: 30%;
-   height: 110px;
-   margin-top: 13.5%;
-   margin-left: 30%;
-   
-}
-
-.bxs-info-circle{
-    position: absolute;
-    display: inline-block;
-   color: blue;
-    margin-top: 19.5%;
-    margin-left: 28%;
-    height: 90%;
-
-}
-
-.bxs-user-pin{
-    color: blue;
-    margin-top: 1%;
-    margin-left: 3%;
-}
-
-.bxs-face{
-    color: blue;
-    margin-top: 1%;
-    margin-left: 3%;
-}
-
-.bxs-id-card{
-    display: block;
-    position: absolute;
-    color: blue;
-    margin-top: -4%;
-    margin-left: 3%;
-}
-
-
-
-
-.bxs-building-house{
-    position: absolute;
-     display: inline-block;
-    margin-top: -4%;
-    margin-left: -7%;
-    color: blue;
-}
-
-
-
-.bxs-map{
-    display: inline-block;
-    position: absolute;
-    margin-top: -4%;
-    margin-left: 3%;
-    color: blue;
-}
-
-.bxs-city{
-    display: inline-block;
-    position: absolute;
-    margin-top: -4%;
-    margin-left: 3%;
-    color: blue;
-}
-
-
-
-#nome_mae{
-    display: block;
-    position: absolute;
-    width: 65%;
-    box-shadow: 0 4px 8px blue;
-    margin-left: 3%;
-    margin-top: 20%;
-   
-}
-
-#antecedentes{
-    display: inline-block;
-    position: absolute;
-    margin-top: 32%;
-    width: 30%;
-    margin-left: 3%;
-    box-shadow: 0 4px 8px blue;
-    
-}
-
-#vulgo{
-   position: absolute;
-    display: inline-block;
-    width: 30%;
-    box-shadow: 0 4px 8px blue;
-    margin-top: 14%;
-    margin-left: 38%;
-
-}
-
-
-#registropsocial{
-     position: absolute;
-    display: inline-block;
-    width: 38%;
-    margin-top: 1%;
-    margin-left: -5%;
-    box-shadow: 0 4px 8px blue;
-}
-
-.caixa-lembrar{
+/* Botões responsivos */
+.button-group {
     display: flex;
-    align-items: center;
-    justify-content: space-between;/*espaçamente entre dois intes*/
-    margin-bottom: 25px;
-    font-size: 16px;
-
-
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 30px;
+    flex-wrap: wrap;
 }
 
-
-
-.caixa-lembrar a{
-   text-decoration: none ;/*remove sublinhado abaixo do texto*/
-    color:#fff;
-    z-index: 2;
-}
-
-.caixa-lembrar input{
-    accent-color: #372196;/*muda cor selecionada do check box*/
-    display: flex;
-    position: relative;
-    z-index: 2;
-    width: 15px;
-
-}
-
-.caixa-lembrar p{
-   margin-left: -12%;
-}
-
-.caixa-lembrar a::hover{
-    text-decoration: underline;/*marcar texto com linha a baixo do texto*/
-}
-
-select{
-    position: absolute;
-    background-color:  rgba(232, 245, 252, 0.849);
-    color: black;
-    margin-left: 54%;
-    top: 40%;
-    /*font-weight: bold; // aqui deixa palavra em negrito*/
-    width: 15%;
-    height: 7%;
-    margin-top: -0.3%;
-    border-radius:  3%;
-    box-shadow: blue;
-   
-}
-
-
-#bolsa select{
-    position: absolute;
-    background-color:  rgba(232, 245, 252, 0.849);
-    color: black;
-    margin-left: 54%;
-    top: 40%;
-    /*font-weight: bold; // aqui deixa palavra em negrito*/
-    width: 15%;
-    height: 7%;
-    margin-top: 28%;
-    border-radius:  3%;
-    box-shadow: blue;
-    
-   
-}
-
-#pop select{
-    position: absolute;
-    background-color:  rgba(232, 245, 252, 0.849);
-    color: black;
-    margin-left: 30%;
-    top: 40%;
-    /*font-weight: bold; // aqui deixa palavra em negrito*/
-    width: 15%;
-    height: 7%;
-    margin-top: 18%;
-    border-radius:  3%;
-    box-shadow: blue;
-   
-}
-
-
-
-
-label{
-    position: absolute;
-    display: block;
-    color: rgb(163, 23, 23);
-    left: 75%;
-    width: 90%;
-    height: 30%;
-    top: 15%;
-}
-
-button{
-    display: inline-block;
-    position: absolute;
-    margin-top: 52.5%;
-    width: 14%;
-    height: 40px;
-    left: 74%;
-    border-radius: 7px;
+button {
+    padding: 15px 30px;
+    border-radius: 8px;
     border: none;
     background-color: blue;
-    outline: none;/*remover linha ao redor*/
-    cursor: pointer;
-    color: black;
-    font-weight: bold;
-    font-size: 15px;
-    font-weight: 600;/*coloca um tom mais forte na cor*/
-    
-}
-
-button:hover{
-    background-color: rgb(9, 9, 129);
-}
-
-
-
-.but-voltar{
-    color: black;
-    font-weight: bold;
-    background-color: rgb(13, 13, 226);
-    position: absolute;
-    display: inline-block;
-    margin-top: 23%;
-    margin-left: -16%;
-    width: 14%;
-}
-
-
-
-.link-registro p{
-    margin-top: 13px;
-    margin-left: 50%;
-    color: #fff;
-}
-
-.link-registro a{
-    display: inline-block;
-    position: absolute;
-    margin-left: 62%;
-    top: 82%;
-    text-decoration: none;
     color: white;
-    font-weight: bold;
-    
+    font-weight: 600;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
 }
 
-.link-registro a:hover{
- color: yellow;
+button:hover {
+    background-color: rgb(9, 9, 129);
+    transform: translateY(-2px);
 }
 
-.caixa-form-cad-entrada_pop{
-    display: block;
-    position: absolute;
-    margin-left: 30%;
-    margin-top: -33%;
-    width: 90%;
+.but-voltar {
+    background-color: rgb(13, 13, 226);
 }
 
-label{
-    display: inline-block;
-    position: absolute;
-    margin-left: -2%;
-    margin-top: 10%;
-}
-
-.caixa-form-cad-entrada_psocial{
-    display: block;
-    position: absolute;
-    margin-left: 30%;
-    margin-top: -28%;
-    width: 90%;
-}
-
-
-#pop{
-   display: block;
-    position: absolute;
-    margin-left:28.5%;
-    margin-top: 32%;
-    width: 24%;
-    box-shadow: 0 4px 8px blue;
-
-}
-
-#caps{
-    display: block;
-    position: absolute;
-    margin-left: 54%;
-    margin-top: 32%;
-    width: 30%;
-    box-shadow: 0 4px 8px blue;
-}
-
-#bolsa{
-    display: block;
-    position: absolute;
-    margin-left: 3.3%;
-    margin-top: 32%;
-    width: 24%;
-    box-shadow: 0 4px 8px blue; 
-}
-
-
-
-
-
-
-#cpf{
-     display: block;
-    position: absolute;
-    margin-left: 3%;
-    margin-top: 26%;
-    width: 30%;
-    box-shadow: 0 4px 8px blue;
-}
-
-#rg{
-       display: block;
-    position: absolute;
-    margin-left: 33.5%;
-    margin-top: 26%;
-    width: 20%; 
-    box-shadow: 0 4px 8px blue; 
-}
-
-#endereco{
-    display: inline-block;
-    position: absolute;
-    width: 49.5%;
-    margin-top: 39%;
-    margin-left: 2.9%;
-    box-shadow: 0 4px 8px blue;
-}
-
-
-
-#naturalidade{
-    display: block;
-    position: absolute;
-    margin-left:54%;
-    margin-top: 39%;
-    width: 30%; 
-    box-shadow: 0 4px 8px blue;
-}
-
-.caixa-form-cad-bolsa_familia{
-    display: block;
-    position: absolute;
-    margin-left: 30%;
-    margin-top: 35%;
-    width: 90%; 
-}
-
-.caixa-form-cad-entrada_pop{
-     display: block;
-    position: absolute;
-    margin-left: 30%;
-    margin-top: 36%;
-    width: 90%; 
-}
-
-.caixa-form-cad-entrada_psocial{
-    display: block;
-    position: absolute;
-    margin-left: 7.5%;
-    margin-top: 13%;
-    width: 90%; 
-}
-
-.caixa-form-cad-entrada_caps{
-    display: block;
-    position: absolute;
-    margin-left: 30%;
-    margin-top: 23.5%;
-    width: 90%; 
-}
-
-#informacao{
-   display: block;
-    position: absolute;
-    margin-left: 54%;
-    margin-top: 25.5%;
-    width: 30%; 
-    height: 25%; 
-    box-shadow: 0 4px 8px blue;
-}
-
-
-
-
-
-/* -- Mensagens de sucesso/erro -- */
+/* Mensagens */
 .message {
-    padding: 10px;
-    margin-top: 50%;
-    border-radius: 5px;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
     text-align: center;
     font-weight: bold;
-    color: white; /* Cor do texto para as mensagens */
-    width: 100%; /* Ocupa a largura total para ser visível */
-    height: 5%;
-    position: absolute; /* Posiciona a mensagem no topo ou abaixo do formulário */
-    bottom: 0; /* Exemplo: posiciona na parte inferior do formulário */
-    left: 0;
-    z-index: 1; /* Para que não fique na frente do botão ou imagem */
+    color: white;
+    width: 100%;
 }
 
 .message.success {
-    position: absolute;
-    background-color: green; /* Verde */
-    top: 18%;
-
+    background-color: green;
 }
 
 .message.error {
-    background-color: #f44336; /* Vermelho */
-
+    background-color: #f44336;
 }
 
-img{
-    display: block;
-    position: absolute;
-    margin-left: 50%;
-    margin-top: -3%;
-    width: 40%;
-    transform: scaleX(-1);
-}
-.nome {
-    display: block;
-    position: absolute;
-    margin-left: 5.2%;
-    margin-top: -1.5%;
-    color: black;
+/* Layout específico para campos que precisam de posicionamento especial */
+.caixa-form-cad-nome,
+.caixa-form-cad-nome-mae {
+    grid-column: 1 / -1;
 }
 
+.caixa-form-cad-informacao {
+    grid-column: 1 / -1;
+}
 
+/* Media Queries para diferentes tamanhos de tela */
 
- 
-
-
-
-
-@media screen and (max-width: 1500px){/* demisao ajustada para tela de notebook 15' polegadas*/
+/* Tablets */
+@media screen and (max-width: 1024px) {
+    .formulario {
+        padding: 25px;
+        margin: 15px;
+    }
     
-   .formulario{
-    width: 900%;
-    max-width: 98%;
-    height: 800px;
-    position: static;
-    background-color: white;
-    border: 1px solid rgb(255, 255, 255, 0.2);;
-    backdrop-filter: blue 40px;
-    backdrop-filter: 10px;/*diar a cor pouco mais clarinha de efeito*/
-    box-shadow: 0 15px 32px rgba(0, 0, 0, 0.842);
-    border-radius: 16px;
-    padding: 35px;
-  
-
-
-  }
-  .but-voltar{
-    margin-top: 25.5%;
-    margin-left: -15.8%;
-    width: 14%;
+    .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+    
+    .foto-container {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 0 auto 20px;
+        width: 150px;
+        height: 160px;
+    }
+    
+    .img-top {
+        position: relative;
+        top: auto;
+        left: auto;
+        margin-bottom: 20px;
+    }
+    
+    .formulario h2 {
+        margin-bottom: 20px;
+    }
 }
 
-button{
-    margin-top: 52.5%;
-    width: 14%;
-    height: 40px;
-    left: 75.5%;
+/* Mobile */
+@media screen and (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+    
+    .formulario {
+        padding: 20px 15px;
+        margin: 10px;
+        border-radius: 12px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        margin-top: 40px;
+    }
+    
+    .foto-container {
+        width: 130px;
+        height: 140px;
+        margin: 0 auto 15px;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    button {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .formulario input,
+    .formulario textarea,
+    .formulario select {
+        padding: 12px;
+    }
 }
 
+/* Mobile pequeno */
+@media screen and (max-width: 480px) {
+    .formulario {
+        padding: 15px 10px;
+    }
+    
+    .form-grid {
+        gap: 12px;
+    }
+    
+    .foto-container {
+        width: 110px;
+        height: 120px;
+    }
+    
+    .formulario input,
+    .formulario textarea,
+    .formulario select {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+    
+    button {
+        padding: 12px 20px;
+    }
 }
 
-
+/* Ajustes para telas muito grandes */
+@media screen and (min-width: 1600px) {
+    .formulario {
+        max-width: 1400px;
+    }
+    
+    .form-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+}
