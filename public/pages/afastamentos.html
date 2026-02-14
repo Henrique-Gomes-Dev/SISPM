@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão de Afastamentos - SISPM</title>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2><i class='bx bx-calendar-exclamation'></i> Registrar Afastamento</h2>
+            <p>Férias, Atestados, Licenças e Concessões</p>
+        </div>
+
+        <form id="form-afastamento">
+            <div class="form-group">
+                
+                <div class="form-group">
+    <label><i class='bx bx-search'></i> Localizar Policial</label>
+    <input type="text" id="busca-policial-input" placeholder="Digite o nome de guerra para filtrar..." onkeyup="filtrarSelectPolicial()">
+</div>    
+  <label>Policial</label>
+                <select id="select-policial" name="usuario_id" required>
+                    <option value="">Selecione o policial...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Tipo de Afastamento</label>
+                <select name="tipo_afastamento" required>
+                    <option value="Férias">Férias</option>
+                    <option value="Atestado">Atestado Médico</option>
+                    <option value="Licença">Licença Maternidade/Paternidade</option>
+                    <option value="Concessão">Concessão (Apreensão/Destaque)</option>
+                    <option value="Dsipensado">Dispensado</option>
+                    <option value="Outros">Outros</option>
+                </select>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label>Data de Início</label>
+                    <input type="date" name="data_inicio" required>
+                </div>
+                <div class="form-group">
+                    <label>Data de Término</label>
+                    <input type="date" name="data_fim" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-salvar">Confirmar Registro</button>
+        </form>
+    </div>
+
+    <script>
+
+        //FUNÇÃO DE FILTRAR POR NOME DE GUERRA NA PAGINA AFASTAMENTOS
+        function filtrarSelectPolicial() {
+    const input = document.getElementById('busca-policial-input');
+    const filter = input.value.toLowerCase();
+    const select = document.getElementById('select-policial');
+    const options = select.getElementsByTagName('option');
+
+    for (let i = 0; i < options.length; i++) {
+        const txtValue = options[i].textContent || options[i].innerText;
+        // Não filtra a primeira opção "Selecione..."
+        if (i === 0) continue; 
+        
+        if (txtValue.toLowerCase().indexOf(filter) > -1) {
+            options[i].style.display = "";
+        } else {
+            options[i].style.display = "none";
+        }
+    }
+}
+
+        (function() {
+            // Substitua a linha 'const token = ...' por esta nos arquivos .html das páginas
+const token = localStorage.getItem('jwtToken') || window.parent.localStorage.getItem('jwtToken');
+            const select = document.getElementById('select-policial');
+
+            // Carrega policiais para o select
+            async function carregarPoliciais() {
+                try {
+                    const res = await fetch('/api/efetivo', { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        data.efetivo.forEach(p => {
+                            const opt = document.createElement('option');
+                            opt.value = p.id;
+                            opt.textContent = `${p.nome_guerra} (${p.matricula})`;
+                            select.appendChild(opt);
+                        });
+                    }
+                } catch (e) { console.error(e); }
+            }
+
+          document.getElementById('form-afastamento').onsubmit = async function(e) {
+    e.preventDefault();
+    
+    // Captura os dados do formulário e transforma em objeto JSON
+    const formData = Object.fromEntries(new FormData(this));
+    
+    // Recupera o token do localStorage
+    const token = localStorage.getItem('jwtToken');
+
+    try {
+        // Envia para a rota correta definida no seu server.js e escalas.js
+        const res = await fetch('http://localhost:3001/api/escalas/afastamentos/cadastro', {
+            method: 'POST',
+            headers: { 
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json' //
+            },
+            body: JSON.stringify(formData) // Transforma o objeto em texto JSON
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+            alert("✅ Afastamento registrado com sucesso!");
+            this.reset();
+            
+            // Se estiver em uma modal, tenta fechar a janela pai
+            if (window.parent && window.parent.fecharModalAfastamento) {
+                window.parent.fecharModalAfastamento();
+            }
+        } else {
+            alert("❌ Erro: " + (data.message || "Falha ao registrar"));
+        }
+    } catch (err) {
+        console.error(err);
+        alert("⚠️ Erro de conexão. Verifique se o servidor na porta 3001 está ativo.");
+    }
+};
+            carregarPoliciais();
+        })();
+    </script>
+</body>
+ <style>
+        .container { 
+            width: 90%; 
+            max-width: 1720px; 
+            background: #fff; 
+            border-radius: 15px; 
+            padding: 30px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1); 
+            margin: auto auto; }
+      
+        .header { text-align: center; margin-bottom: 20px; }
+      
+        .form-group { margin-bottom: 30px; display: flex; flex-direction: column; }
+      
+        .form-group label { font-weight: bold; margin-bottom: 5px; color: #030347; }
+      
+        .form-group input, .form-group select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; }
+      
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      
+        .btn-salvar {
+    background: #1d11c2;
+    color: white;
+    border: none;
+    padding: 15px 30px; /* Aumentei o padding lateral */
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 16px;
+    transition: 0.3s;
+    
+    /* ADICIONE ESTAS LINHAS */
+    display: block;
+    margin-left: auto;
+    margin-right: 0;
+}
+    </style>
+</html>

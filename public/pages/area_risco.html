@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área de Risco - Juazeiro do Norte</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    
+    <style>
+        /* 1. Reset e Contexto de Posicionamento */
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; 
+            position: relative; /* O body é o referencial */
+            height: 100%; 
+            width: 100%;
+        }
+        
+        /* 2. Posicionamento ABSOLUTO (Resolve a falha de herança de altura) */
+        #map { 
+            position: absolute;
+            top: 0; 
+            bottom: 0; /* Estica o mapa da parte superior à inferior do body */
+            left: 0;
+            right: 0;
+            min-height: 500px; 
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const JUAZEIRO_COORD = [-7.206, -39.314];
+        
+        // Dados SIMULADOS
+        const pontosDeRisco = [
+            { id: 1, nome: "Centro (Ponto de Alto Risco)", risco: "alto", lat: -7.2050, lng: -39.3150 },
+            { id: 2, nome: "Bairro Novo (Ponto de Médio Risco)", risco: "medio", lat: -7.1900, lng: -39.3000 }
+        ];
+
+        function getCorRisco(risco) {
+            switch (risco.toLowerCase()) {
+                case 'alto': return 'red';
+                case 'medio': return 'orange';
+                case 'baixo': return 'green';
+                default: return 'blue';
+            }
+        }
+
+        /**
+         * Inicializa o mapa e retorna o objeto MAP.
+         */
+        function initMap() {
+            const mapContainer = document.getElementById('map');
+            // Retorna a instância se o mapa já foi inicializado
+            if (!mapContainer || mapContainer._leaflet_id) {
+                return mapContainer ? mapContainer._leaflet_id : null; 
+            }
+
+            const map = L.map('map').setView(JUAZEIRO_COORD, 13); 
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            // Adiciona os pontos de risco
+            pontosDeRisco.forEach(ponto => {
+                const cor = getCorRisco(ponto.risco);
+                const icone = L.divIcon({
+                    className: 'risco-icone',
+                    html: `<div style="background-color:${cor}; width:20px; height:20px; border-radius:50%; border: 3px solid #fff; box-shadow: 0 0 5px #000;"></div>`,
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+                L.marker([ponto.lat, ponto.lng], { icon: icone })
+                    .addTo(map)
+                    .bindPopup(`<b>${ponto.nome}</b><br>Nível de Risco: ${ponto.risco.toUpperCase()}`);
+            });
+            
+            // Carrega GeoJSON (Seu código existente)
+            fetch('/api/bairros/geojson')
+                .then(response => response.json())
+                .then(geojson => { /* ... */ });
+
+            return map; 
+        }
+
+     /**
+      * Função de inicialização agressiva para ambientes SPA.
+      */
+     function inicializarMapaSPA() {
+        const mapaInstance = initMap(); 
+
+        if (mapaInstance) {
+            // Força o redesenho imediato
+            mapaInstance.invalidateSize();
+            
+            // Agenda um redesenho após o layout do SPA se estabilizar
+            setTimeout(() => {
+                mapaInstance.invalidateSize(); 
+                console.log("Leaflet: Redesenho forçado com sucesso (250ms).");
+            }, 250); 
+        } else {
+             console.error("Leaflet: Falha na inicialização.");
+        }
+    };
+
+    // Chamada imediata ao carregar o script
+    inicializarMapaSPA();
+    </script>
+</body>
+</html>

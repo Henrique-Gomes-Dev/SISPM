@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escala Mensal - SISPM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-info">
+            <h2><i class="fas fa-exchange-alt"></i> Painel de Gerenciamento</h2>
+            <p>Visualize e ajuste Remanejamento do efetivo nos postos</p>
+        </div>
+        <div class="header-actions">
+            <button onclick="carregarPainelRemanejamento()" class="btn-refresh">
+                <i class="fas fa-sync-alt"></i> Atualizar
+            </button>
+        </div>
+    </div>
+
+    <div id="painel-postos" class="postos-grid">
+        </div>
+
+    <div class="pagination-container">
+        <div id="pagination-numbers" class="pagination-numbers"></div>
+    </div>
+</div>
+
+<div id="modalAcoes" class="modal-sobreposta">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-titulo">Ação do Sistema</h3>
+            <span class="close-modal" onclick="fecharModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <iframe id="iframeAcao" src="" frameborder="0"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    const token = localStorage.getItem('jwtToken');
+    let dadosCompletos = []; // Armazena todos os postos vindos do banco
+    let paginaAtual = 1;
+    const postosPorPagina = 6; // Limite solicitado
+
+    window.abrirAcao = function(url, titulo) {
+        document.getElementById('modal-titulo').innerText = titulo;
+        document.getElementById('iframeAcao').src = url;
+        document.getElementById('modalAcoes').style.display = "flex";
+    };
+
+    window.fecharModal = function() {
+        document.getElementById('modalAcoes').style.display = "none";
+        document.getElementById('iframeAcao').src = "";
+        carregarPainelRemanejamento(); 
+    };
+
+    // FUNÇÃO PRINCIPAL CARREGAR
+    window.carregarPainelRemanejamento = async function() {
+        const container = document.getElementById('painel-postos');
+        container.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Buscando dados...</p></div>';
+
+        try {
+            const response = await fetch(`/api/escalas/gerar-matriz?mes=${new Date().getMonth()+1}&ano=2026`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await response.json();
+
+            if (!data.success) throw new Error(data.message);
+
+            dadosCompletos = data.matriz; // Salva a lista completa
+            renderizarPagina(); // Chama a função que fatia os dados
+            renderizarControlesPaginacao(); // Cria os botões 1, 2, 3...
+
+        } catch (err) {
+            container.innerHTML = `<p class="error">Erro: ${err.message}</p>`;
+        }
+    };
+
+    // FUNÇÃO PARA RENDERIZAR APENAS OS 6 POSTOS DA PÁGINA ATUAL
+    function renderizarPagina() {
+    const container = document.getElementById('painel-postos');
+    if (!container) return; // Proteção contra erro de elemento nulo
+    
+    container.innerHTML = '';
+
+    // Cálculo do fatiamento para paginação (6 postos por vez)
+    const inicio = (paginaAtual - 1) * postosPorPagina;
+    const fim = inicio + postosPorPagina;
+    const postosParaExibir = dadosCompletos.slice(inicio, fim);
+
+    if (postosParaExibir.length === 0) {
+        container.innerHTML = '<p class="vago">Nenhum posto encontrado para esta página.</p>';
+        return;
+    }
+
+    postosParaExibir.forEach(posto => {
+        const card = document.createElement('div');
+        card.className = 'card-posto';
+        
+        let guardasHtml = '';
+        
+        if (posto.guardas && posto.guardas.length > 0) {
+            posto.guardas.forEach(g => {
+                guardasHtml += `
+                    <div class="guarda-item">
+                        <div class="guarda-info">
+                            <i class="fas fa-user-shield"></i>
+                            <span>${g.nome}</span>
+                        </div>
+                        <div class="guarda-acoes">
+                            <button onclick="window.abrirAcao('/pages/perfil.html?id=${g.id}', 'Perfil')">
+                            <i class="fas fa-id-badge"></i>
+                            </button>
+                            <button onclick="window.abrirAcao('/pages/remanejar.html?guarda=${g.id}&postoAtual=${posto.id}', 'Remanejar')">
+                            <i class="fas fa-retweet"></i>
+                            </button>
+                            <button class="btn-delete" onclick="window.excluirGuardaPosto('${g.id}', '${posto.id}')">
+                            <i class="fas fa-user-minus"></i>
+                            </button>
+                            <button onclick="window.abrirAcao('/pages/afastamentos.html?id=${g.id}', 'Gestão de Afastamento')" title="Afastamento">
+                                <i class="fas fa-calendar-times"></i>
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        } else {
+            guardasHtml = '<p class="vago">Nenhum policial vinculado</p>';
+        }
+
+       // Localize este trecho dentro de postosParaExibir.forEach no seu datalista.html
+card.innerHTML = `
+    <div class="posto-titulo">
+        <span>${posto.nome_posto}</span>
+        <span class="badge-turno">${posto.turno_referencia || '24H'}</span>
+    </div>
+    
+    <div class="posto-responsavel">
+        <div class="resp-item">
+            <i class="fas fa-user-tie"></i> 
+            <strong>Responsável:</strong> ${posto.nome_responsavel || 'Não informado'}
+        </div>
+        <div class="resp-item">
+            <i class="fas fa-phone-alt"></i> 
+            <strong>Contato:</strong> ${posto.contato_responsavel || 'Não informado'}
+        </div>
+    </div>
+
+    <div class="lista-guardas">
+        ${guardasHtml}
+    </div>
+`;
+        container.appendChild(card);
+    });
+}
+
+//FUNÇAO PARAB EXCLUIR GUARDA DO POSTO-----//
+window.excluirGuardaPosto = async function(guardaId, postoId) {
+    if (!confirm("Deseja realmente remover este policial deste posto?")) return;
+
+    try {
+        const res = await fetch('/api/postos/remover-guarda', {
+            method: 'POST',
+            headers: { 
+                'Authorization': `Bearer ${localStorage.getItem('jwtToken')}`,
+                'Content-Type': 'application/json' 
+            },
+            body: JSON.stringify({ guardaId, postoId })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            alert("Removido com sucesso!");
+            // RECARREGA OS DADOS IMEDIATAMENTE
+            window.carregarPainelRemanejamento();
+        } else {
+            alert("Erro ao remover: " + data.error);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Erro na conexão com o servidor.");
+    }
+};
+
+    // FUNÇÃO PARA CRIAR OS BOTÕES NUMERADOS NO CANTO INFERIOR DIREITO
+    function renderizarControlesPaginacao() {
+        const paginationNumbers = document.getElementById('pagination-numbers');
+        paginationNumbers.innerHTML = '';
+
+        const totalPaginas = Math.ceil(dadosCompletos.length / postosPorPagina);
+
+        for (let i = 1; i <= totalPaginas; i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.className = (i === paginaAtual) ? 'page-btn active' : 'page-btn';
+            btn.onclick = () => {
+                paginaAtual = i;
+                renderizarPagina();
+                renderizarControlesPaginacao();
+                window.scrollTo({ top: 0, behavior: 'smooth' }); // Volta ao topo da lista
+            };
+            paginationNumbers.appendChild(btn);
+        }
+    }
+
+    // ... (mantenha a função excluirGuardaPosto igual) ...
+
+    carregarPainelRemanejamento();
+</script>
+
+<style>
+    /* MANTENHA SEU CSS AQUI DENTRO */
+        :root { --primary: #030347; --secondary: #d12727; --bg: #f0f2f5; --accent: #1d11c2; }
+        .container { max-width: 1700px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .pagination-container { display: flex; justify-content: flex-end; margin-top: 30px; padding: 10px; }
+        .pagination-numbers { display: flex; gap: 8px; }
+        .page-btn { background: white; border: 1px solid #ddd; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 700; }
+        .page-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .postos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        .card-posto { border: 1px solid #ddd; border-radius: 12px; padding: 20px; background: #fff; }
+        .modal-sobreposta { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 800px; height: 80vh; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; }
+        #iframeAcao { width: 100%; height: 100%; }
+        /* Adicione aqui os demais estilos do seu arquivo original */
+    
+    /*STILOS PARA VISUALIZAR OS BOTOS NUMERADOS NA PARTE INFERIOR DO LADO DIREITO DA MINHA PAGINA*/
+
+    /* NOVOS ESTILOS PARA PAGINAÇÃO */
+    .pagination-container {
+        display: flex;
+        justify-content: flex-end; /* Alinha à direita como solicitado */
+        margin-top: 30px;
+        padding: 10px;
+    }
+
+    .pagination-numbers {
+        display: flex;
+        gap: 8px;
+    }
+
+    .page-btn {
+        background: white;
+        border: 1px solid #ddd;
+        color: var(--primary);
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .page-btn:hover {
+        background: #f0f2f5;
+        border-color: var(--accent);
+    }
+
+    .page-btn.active {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+        box-shadow: 0 4px 10px rgba(29, 17, 194, 0.3);
+    }
+    /*FIM DO CSS BOTAO NUMERADOS*/
+
+
+    /* Estilo para a seção do responsável no card */
+.posto-responsavel {
+    background: #fdfdfd;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--accent); /* Destaque lateral azul */
+    font-size: 13px;
+}
+
+.resp-item {
+    margin-bottom: 5px;
+    color: #444;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.resp-item i {
+    color: var(--accent);
+    width: 15px;
+    text-align: center;
+}
+
+.posto-responsavel strong {
+    color: var(--primary);
+}
+
+
+    .container { max-width: 1700px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+    
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+    .header h2 { color: var(--primary); margin: 0; }
+    .header p { color: #666; margin: 5px 0 0 0; }
+
+    .btn-refresh { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+    /* Grid de Postos */
+    .postos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+    
+    .card-posto { border: 1px solid #ddd; border-radius: 12px; padding: 20px; background: #fff; transition: 0.3s; }
+    .card-posto:hover { border-color: var(--accent); box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+    
+    .posto-titulo { font-weight: 700; color: var(--primary); font-size: 16px; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge-turno { background: #e8f0fe; color: var(--accent); padding: 4px 8px; border-radius: 4px; font-size: 11px; }
+
+    /* Itens do Guarda */
+    .guarda-item { display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #eee; }
+    .guarda-info { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #333; }
+    .guarda-info i { color: var(--accent); }
+    
+    .guarda-acoes { display: flex; gap: 5px; }
+    .guarda-acoes button { background: white; border: 1px solid #ddd; padding: 6px 10px; border-radius: 5px; cursor: pointer; transition: 0.2s; color: #555; }
+    .guarda-acoes button:hover { background: var(--accent); color: white; border-color: var(--accent); }
+    .guarda-acoes .btn-delete:hover { background: var(--secondary); border-color: var(--secondary); }
+
+    .vago { color: #999; font-style: italic; font-size: 13px; text-align: center; padding: 10px; }
+
+    /* MODAL SISTEMA */
+   .modal-sobreposta {
+    display: none;
+    position: fixed;
+    z-index: 999999 !important; /* Aumente para garantir sobreposição total */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85); /* Fundo um pouco mais escuro para destaque */
+    align-items: center;
+    justify-content: center;
+}
+    .modal-content { background: white; width: 90%; max-width: 800px; height: 80vh; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; }
+    .modal-header { background: var(--primary); color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .close-modal { font-size: 28px; cursor: pointer; }
+    .modal-body { flex-grow: 1; }
+    #iframeAcao { width: 100%; height: 100%; }
+
+    .loading, .error { grid-column: 1/-1; text-align: center; padding: 50px; }
+</style>
+</body>
+</html>

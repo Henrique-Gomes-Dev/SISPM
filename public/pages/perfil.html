@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil do Agente - SISPM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #030347; --accent: #1d11c2; --bg: #f4f7f6; }
+        body { font-family: 'Montserrat', sans-serif; margin: 0; padding: 20px; background: #fff; color: #333; }
+        
+        /* Cabeçalho do Perfil */
+        .profile-header { display: flex; align-items: center; gap: 20px; padding-bottom: 20px; border-bottom: 2px solid #f0f2f5; margin-bottom: 20px; }
+        .avatar-circle { width: 80px; height: 80px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .user-titles h2 { margin: 0; color: var(--primary); font-size: 22px; }
+        .user-titles p { margin: 5px 0 0 0; color: #666; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+
+        /* Grid de Informações */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .info-card { background: #f8f9fa; padding: 15px; border-radius: 10px; border: 1px solid #eee; }
+        .info-card label { display: block; font-size: 11px; color: #888; font-weight: 700; text-transform: uppercase; margin-bottom: 5px; }
+        .info-card span { font-weight: 600; color: #333; font-size: 14px; }
+
+        /* Seção de Estatísticas Rápidas */
+        .stats-row { display: flex; gap: 10px; margin-bottom: 25px; }
+        .stat-box { flex: 1; text-align: center; padding: 15px; border-radius: 12px; color: white; }
+        .stat-box i { font-size: 20px; margin-bottom: 8px; display: block; }
+        .stat-box b { font-size: 18px; display: block; }
+        .stat-box small { font-size: 10px; opacity: 0.9; text-transform: uppercase; }
+
+        .bg-blue { background: linear-gradient(135deg, #1d11c2, #030347); }
+        .bg-green { background: linear-gradient(135deg, #27ae60, #1e8449); }
+        .bg-red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+        .btn-fechar { width: 100%; padding: 12px; border: none; background: #eee; color: #666; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-fechar:hover { background: #ddd; }
+        
+        .loading { text-align: center; padding: 40px; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="loading">
+        <i class="fas fa-spinner fa-spin fa-3x"></i>
+        <p>Carregando prontuário...</p>
+    </div>
+
+    <div id="perfil-content" style="display: none;">
+        <div class="profile-header">
+            <div class="avatar-circle">
+                <i class="fas fa-user-shield"></i>
+            </div>
+            <div class="user-titles">
+                <h2 id="view-nome">---</h2>
+                <p id="view-cargo">GCM - Guarda Civil Municipal</p>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-box bg-blue">
+                <i class="fas fa-calendar-check"></i>
+                <b id="stat-plantoes">0</b>
+                <small>Plantões/Mês</small>
+            </div>
+            <div class="stat-box bg-green">
+                <i class="fas fa-clock"></i>
+                <b id="stat-horas">0h</b>
+                <small>Horas Totais</small>
+            </div>
+            <div class="stat-box bg-red">
+                <i class="fas fa-exclamation-triangle"></i>
+                <b id="stat-afast">0</b>
+                <small>Afastamentos</small>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-card">
+                <label>Matrícula / ID</label>
+                <span id="view-id">#000</span>
+            </div>
+            <div class="info-card">
+                <label>E-mail Institucional</label>
+                <span id="view-email">---</span>
+            </div>
+            <div class="info-card">
+                <label>Grupamento / Unidade</label>
+                <span id="view-unidade">Operacional</span>
+            </div>
+            <div class="info-card">
+                <label>Status do Sistema</label>
+                <span style="color: green;"><i class="fas fa-circle" style="font-size: 8px;"></i> Ativo</span>
+            </div>
+        </div>
+
+        <button class="btn-fechar" onclick="window.parent.fecharModal()">Fechar Visualização</button>
+    </div>
+
+    <script>
+    (async function() {
+        // Busca token e ID de forma segura
+        const token = localStorage.getItem('jwtToken') || window.parent.localStorage.getItem('jwtToken');
+        const params = new URLSearchParams(window.location.search);
+        const guardaId = params.get('id') || params.get('guarda');
+
+        if (!guardaId || !token) {
+            document.getElementById('loader').innerHTML = "Agente não identificado.";
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/escalas/gerar-matriz?mes=${new Date().getMonth()+1}&ano=2026`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                let info = null;
+                let plantoes = 0;
+
+                data.matriz.forEach(posto => {
+                    const achei = posto.guardas.find(g => g.id.toString() === guardaId.toString());
+                    if (achei) {
+                        info = achei;
+                        plantoes++;
+                    }
+                });
+
+                if (info) {
+                    document.getElementById('view-nome').textContent = info.nome;
+                    document.getElementById('view-id').textContent = `#${info.id}`;
+                    document.getElementById('stat-plantoes').textContent = plantoes;
+                    document.getElementById('stat-horas').textContent = (plantoes * 24) + "h";
+                    
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('perfil-content').style.display = 'block';
+                }
+            }
+        } catch (err) { document.getElementById('loader').innerHTML = "Erro ao conectar."; }
+    })();
+</script>
+</body>
+</html>

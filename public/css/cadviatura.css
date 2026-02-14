@@ -1,0 +1,186 @@
+/* ======== RESET ======== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: #f4f6f8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: url("../assets/banderao-juazeiro.jpg") no-repeat center/cover;
+}
+
+/* ======== CONTAINER ======== */
+.container {
+  width: 100%;
+  max-width: 850px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+}
+
+.formulario {
+  text-align: center;
+}
+
+.img-top {
+  width: 100px;
+  height: auto;
+  border-radius: 8px;
+}
+
+h2 {
+  margin: 15px 0;
+  color: #2b2b2b;
+}
+
+/* ======== FOTO PREVIEW ======== */
+.foto-container {
+  margin: 15px 0;
+  position: relative;
+}
+
+.foto-label {
+  display: inline-block;
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  width: 150px;
+  height: 150px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.foto-label span {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  font-size: 14px;
+  color: #666;
+}
+
+.foto-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+#input-foto {
+  display: none;
+}
+
+/* ======== FORM GRID ======== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #007bff;
+}
+
+.form-textarea textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* ======== BUTTONS ======== */
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 25px; 
+ 
+}
+
+
+.but-voltar {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+    justify-content: flex-end;
+ 
+ 
+}
+
+
+#botao-salvar {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+  
+  
+  
+  
+}
+
+.but-voltar {
+  background: #1d11c2;
+
+}
+
+.but-voltar:hover {
+  background: #493fcc;
+}
+
+#botao-salvar {
+  background: #1d11c2;
+  color: #ffff;
+}
+
+#botao-salvar:hover {
+  background: #493fcc;
+}
+
+/* ======== RESPONSIVIDADE ======== */
+@media (max-width: 600px) {
+  .container {
+    padding: 20px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .foto-label {
+    width: 120px;
+    height: 120px;
+  }
+}

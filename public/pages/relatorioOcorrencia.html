@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <title>Relatório de Ocorrencia - Polícia Municipal</title>
+</head>
+
+<body>
+    <div class="formulario">
+        <header class="top-bar">
+            <h2>Relatório - Ocorrencia</h2>
+            <img src="assets/brasao.jpg" alt="Brasão" class="img-top">
+            <a href="/principal.html" class="butao">Voltar</a>
+        </header>
+
+        <div class="container">
+            <h1>Buscar Relatorio</h1>
+            <form id="search-form"> 
+                <input type="text" id="ocorrencia" placeholder="Digite o nome, Data, CPF, RG ou Vulgo">
+                <label for="tipoBuscas">Tipo de busca:</label>
+                <select id="tipoBuscas" name="tipoBusca" class="form-select-custom">
+                    <option value="nome_suspeito" selected>Nome Suspeito</option>
+                    <option value="data_hora_ocorrencia">Data Ocorrencia</option>
+                    <option value="cpf_suspeito">CPF Suspeito</option>
+                    <option value="nome_vitima">Nome Vitima</option>
+                </select>
+              </select>
+              <button type="button" onclick="executarBusca()">Buscar</button> 
+            </form>
+        </div>
+
+          <div class="export-container">
+            <h3>Importar Relatorio</h3>
+            <div class="export-buttons">
+              <input type="file"  placeholder="arquivo" id="arquivoImportacao" accept=".xlsx, .xls, .csv">
+              <button class="export-button pdf-button" onclick="enviarArquivo()">Importar</button>
+            </div>
+        </div>
+
+        <div class="tabela">
+            <h2>Relatórios</h2>
+            <div class="tabela-headers">
+                <ul>
+        <li>Data|Hora da Ocorrência</li>
+        <li>Foto do Suspeito</li>
+        <li>Nome do Suspeito</li>
+        <li>Nome da Vitima</li>
+        <li>Anexados</li>
+        <li>Ações</li> 
+    </ul>
+            </div>
+            <div id="results" class="tabela-conteudo"></div>
+        </div>
+    </div>
+   <script>
+    
+    // Função para formatar a data ISO 8601
+    function formatarDataHora(isoString) {
+        if (!isoString) return 'N/A';
+        try {
+            const date = new Date(isoString);
+            const dia = String(date.getDate()).padStart(2, '0');
+            const mes = String(date.getMonth() + 1).padStart(2, '0');
+            const ano = date.getFullYear();
+            const hora = String(date.getHours()).padStart(2, '0');
+            const minuto = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${dia}/${mes}/${ano} ${hora}:${minuto}`;
+        } catch (e) {
+            return isoString;
+        }
+    }
+
+
+   async function executarBusca() {
+    const searchInput = document.getElementById('ocorrencia');
+    const searchBySelect = document.getElementById('tipoBuscas');
+    const resultsContainer = document.getElementById('results');
+
+    const searchTerm = searchInput.value.trim();
+    const searchBy = searchBySelect.value;
+
+    if (!searchTerm) {
+        alert('Por favor, digite um valor para a busca.');
+        return;
+    }
+
+    resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">Buscando...</div>';
+    const token = localStorage.getItem('jwtToken');
+
+    try {
+        const queryParams = new URLSearchParams();
+        queryParams.append('tipoBusca', searchBy);
+        queryParams.append('termoBusca', searchTerm);
+        
+        const response = await fetch(`/api/ocorrencias/busca?${queryParams.toString()}`, { 
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        const data = await response.json();
+        resultsContainer.innerHTML = '';
+
+        if (data.success && data.ocorrencias.length > 0) {
+            data.ocorrencias.forEach(ocorrencia => {
+                const row = document.createElement('div');
+                row.className = 'linha-dados';
+                
+                const campos = [
+                    formatarDataHora(ocorrencia.data_hora_ocorrencia),
+                    'imagem', 
+                    ocorrencia.nome_suspeito || 'N/A',
+                    ocorrencia.nome_vitima || 'N/A',
+                    ocorrencia.arquivos || 'N/A',
+                    
+                    
+                ];
+
+                campos.forEach((valor, index) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'celula-dados';
+                    
+                    if (index === 1) { 
+                        if (ocorrencia.imagem) {
+                            const img = document.createElement('img');
+                            img.src = `http://localhost:3001/uploads/${ocorrencia.imagem}`;
+                            img.style.width = '40px';
+                            cell.appendChild(img);
+                        } else {
+                            cell.textContent = 'N/A';
+                        }
+                    } else {
+                        cell.textContent = valor;
+                    }
+                    row.appendChild(cell);
+                });
+
+                // --- NOVA SEÇÃO DE AÇÕES APENAS COM ÍCONES ---
+                const actionCell = document.createElement('div');
+                actionCell.className = 'celula-dados acoes-container';
+
+                // 1. Visualizar Relatório (Ícone Azul)
+                const btnView = document.createElement('button');
+                btnView.className = 'btn-icon-only view';
+                btnView.title = 'Visualizar Relatório';
+                btnView.innerHTML = '<i class="bx bx-show"></i>'; 
+                btnView.onclick = (e) => { e.stopPropagation(); viewReport(ocorrencia.id); };
+
+                // 2. Visualizar Anexos (Ícone Verde)
+                const btnAttach = document.createElement('button');
+                btnAttach.className = 'btn-icon-only attach';
+                btnAttach.title = 'Visualizar Anexos';
+                btnAttach.innerHTML = '<i class="bx bx-paperclip"></i>'; 
+                btnAttach.onclick = (e) => { e.stopPropagation(); abrirAnexos(ocorrencia.arquivos); };
+
+                // 3. Deletar Ocorrência (Ícone Vermelho)
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-icon-only delete';
+                btnDelete.title = 'Deletar Ocorrência';
+                btnDelete.innerHTML = '<i class="bx bx-trash"></i>'; 
+                btnDelete.onclick = (e) => { e.stopPropagation(); deletarOcorrencia(ocorrencia.id); };
+
+                actionCell.appendChild(btnView);
+                actionCell.appendChild(btnAttach);
+                actionCell.appendChild(btnDelete);
+                
+                row.appendChild(actionCell);
+                resultsContainer.appendChild(row);
+            });
+        } else {
+            resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">Nenhuma ocorrência encontrada.</div>';
+        }
+    } catch (error) {
+        resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: red;">Erro na conexão.</div>';
+    }
+}
+
+        async function viewReport(ocorrenciaId) {
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                alert('Erro: Token de autenticação não encontrado.');
+                return;
+            }
+
+            const reportWindow = window.open('', '_blank', 'height=800,width=1000');
+            if (!reportWindow) {
+                alert('O navegador bloqueou a abertura da nova janela. Por favor, permita pop-ups para este site.');
+                return;
+            }
+
+            reportWindow.document.write('<p>Carregando relatório...</p>');
+            try {
+                const response = await fetch(`http://localhost:3001/api/ocorrencias/${ocorrenciaId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    reportWindow.document.close();
+                    const ocorrencia = data.ocorrencia;
+                    
+                    // 1. FUNÇÃO DE FORMATAÇÃO DE DATA (REPETIDA PARA A NOVA JANELA)
+                    function formatarDataHora(isoString) {
+                        if (!isoString) return 'N/A';
+                        try {
+                            const date = new Date(isoString);
+                            const dia = String(date.getDate()).padStart(2, '0');
+                            const mes = String(date.getMonth() + 1).padStart(2, '0');
+                            const ano = date.getFullYear();
+                            const hora = String(date.getHours()).padStart(2, '0');
+                            const minuto = String(date.getMinutes()).padStart(2, '0');
+                            
+                            return `${dia}/${mes}/${ano} ${hora}:${minuto}`;
+                        } catch (e) {
+                            return isoString;
+                        }
+                    }
+                    const dataHoraFormatada = formatarDataHora(ocorrencia.data_hora_ocorrencia);
+
+
+                    // 2. CORREÇÃO DE SINTAXE: ESCAPE para prevenir o erro 'Unexpected identifier' no onclick
+                    const nomeSuspeitoEscaped = ocorrencia.nome_suspeito ? ocorrencia.nome_suspeito.replace(/'/g, '\\\'') : 'N/A';
+                    const cpfSuspeitoEscaped = ocorrencia.cpf_suspeito ? ocorrencia.cpf_suspeito.replace(/'/g, '\\\'') : 'N/A';
+                    const ocorrenciaJson = JSON.stringify(ocorrencia);
+
+
+                    const reportHtml = `
+                        <!DOCTYPE html>
+                        <html lang="pt-br">
+                        <head>
+                            <title>Relatório de Ocorrência</title>
+                            <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></` + `script>
+                            <style>
+                                /* ESTILOS PARA O RELATÓRIO POP-UP (NOVO PADRÃO) */
+                                @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+                                body { font-family: 'Montserrat', sans-serif; padding: 20px; background-color: #fff; }
+                                .report-container { max-width: 900px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+                                
+                                /* CABEÇALHO INSTITUCIONAL - PADRONIZADO */
+                                .report-header { 
+                                    text-align: center;
+                                    border-bottom: 3px solid #004085; 
+                                    padding-bottom: 15px; 
+                                    margin-bottom: 25px;
+                                }
+                                .report-header .text-content { 
+                                    line-height: 1.2;
+                                }
+                                .report-header p { font-size: 10px; margin: 0; }
+                                .report-header .sec-title { font-size: 12px; font-weight: bold; margin: 0; color: #333; }
+                                .report-header h2 { margin: 5px 0 0 0; color: #004085; font-size: 24px; }
+
+                                /* SEÇÕES */
+                                .report-section { margin-bottom: 20px; padding: 10px; border: 1px solid #ddd; border-radius: 4px; page-break-inside: avoid; }
+                                .report-section h3 { 
+                                    background-color: #e9ecef; 
+                                    color: #004085; 
+                                    padding: 8px; 
+                                    margin: -10px -10px 10px -10px; 
+                                    border-bottom: 1px solid #ddd; 
+                                    font-size: 16px; 
+                                    font-weight: 600;
+                                }
+
+                                .report-image { max-width: 150px; height: auto; border-radius: 4px; border: 1px solid #ccc; display: block; margin: 10px auto 20px auto; }
+                                .report-buttons {
+                                    display: flex;
+                                    justify-content: center;
+                                    gap: 10px;
+                                    margin-top: 30px;
+                                }
+                                .report-button {
+                                    padding: 10px 20px;
+                                    background-color: #007bff;
+                                    color: white;
+                                    border: none;
+                                    border-radius: 6px;
+                                    cursor: pointer;
+                                    font-weight: 600;
+                                }
+                                .report-button.excel { background-color: #28a745; }
+                                .report-button.csv { background-color: #dc3545; }
+                                
+                                /* ÁREA DE ASSINATURA - VISUALIZAÇÃO EM TELA */
+                                .assinatura-area {
+    margin-top: 50px;
+    padding-top: 30px;
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    page-break-inside: avoid; /* Garante que o bloco não seja cortado */
+}
+                                .assinatura-box {
+                                    width: 45%;
+                                }
+                                .assinatura-line {
+                                    border-bottom: 1px solid #000;
+                                    margin-bottom: 5px;
+                                    height: 1px;
+                                }
+                                .assinatura-title {
+                                    font-size: 12px;
+                                    font-weight: bold;
+                                }
+
+                                
+                                /* === CORREÇÕES ESPECÍFICAS PARA PDF (@media print) === */
+                              /* === CORREÇÕES ESPECÍFICAS PARA PDF (@media print) === */
+/* === CORREÇÕES ESPECÍFICAS PARA PDF (@media print) === */
+@media print {
+    /* RESET COMPLETO E SEGURO */
+    * {
+        box-sizing: border-box;
+    }
+    
+   body { 
+    font-family: 'Montserrat', sans-serif; 
+    padding: 20px; 
+    background-color: #fff; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.report-container { 
+        width: 100% !important;
+        max-width: 100% !important;
+        /* Reduzir o padding para compactar */
+        padding: 10px 15px !important; 
+        box-shadow: none !important;
+        border: none !important;
+        text-align: center !important;
+    }
+
+/* CABEÇALHO INSTITUCIONAL - CENTRALIZADO */
+.report-header {
+        padding: 10px 0 !important;
+        margin-bottom: 10px !important; /* Menos margem abaixo do cabeçalho */
+    }
+.report-header .text-content { 
+    line-height: 1.2;
+}
+.report-header p { 
+    font-size: 14px; 
+    margin: 8px 0; 
+    text-align: center;
+}
+.report-header .sec-title { 
+    font-size: 16px; 
+    font-weight: bold; 
+    margin: 8px 0; 
+    color: #333; 
+    text-align: center;
+}
+.report-header h2 { 
+    margin: 15px 0; 
+    color: #004085; 
+    font-size: 28px; 
+    text-align: center;
+}
+
+/* SEÇÕES CENTRALIZADAS */
+.report-section {
+        margin: 5px auto !important; /* Menos margem entre seções */
+        padding: 10px !important; /* Menos padding interno */
+        border: 1px solid #ddd !important;
+        page-break-inside: avoid !important;
+        text-align: left !important;
+        width: 95% !important;
+    }
+
+.report-section h3 {
+        font-size: 14px !important; /* Fonte menor */
+        /* Reduzir a margem negativa para compactar */
+        margin: -10px -10px 10px -10px !important; 
+        padding: 8px !important; /* Menos padding */
+    }
+
+.report-image { 
+    max-width: 150px; 
+    height: auto; 
+    border-radius: 4px; 
+    border: 1px solid #ccc; 
+    display: block; 
+    margin: 15px auto 25px auto; 
+}
+
+/* PARÁGRAFOS CENTRALIZADOS */
+.report-container > p {
+    text-align: center;
+    margin: 12px 0;
+    font-size: 14px;
+    padding: 0 20px;
+}
+
+/* ÁREA DE ASSINATURA - CENTRALIZADA */
+.assinatura-area {
+        margin-top: 40px !important;
+        padding-top: 30px !important;
+        display: flex !important;
+        justify-content: space-around !important;
+        text-align: center !important;
+        /* CORREÇÃO CHAVE: Usar !important para ter prioridade */
+        page-break-before: always !important;
+        page-break-inside: avoid !important; 
+        width: 100% !important;
+    }
+.assinatura-box {
+    width: 40%;
+}
+.assinatura-line {
+    border-bottom: 2px solid #000;
+    margin-bottom: 8px;
+    height: 2px;
+    width: 100%;
+}
+.assinatura-title {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* BOTÕES - VISÍVEIS APENAS NA TELA */
+.report-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 40px;
+}
+.report-button {
+    padding: 12px 25px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+}
+.report-button.excel { background-color: #28a745; }
+.report-button.csv { background-color: #dc3545; }
+
+/* === CORREÇÕES ESPECÍFICAS PARA PDF (@media print) === */
+
+
+  //remove o bota
+        .report-buttons {
+    display: none !important;
+}
+    .report-button {
+    display: none !important;
+}
+
+@media print {
+    /* RESET COMPLETO E CENTRALIZADO */
+
+ .report-buttons, .report-button {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+        position: absolute !important;
+        left: -9999px !important;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+    
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: white !important;
+        width: 100% !important;
+        height: auto !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
+        display: block !important;
+    }
+    
+    .report-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
+        padding: 25px !important;
+        box-shadow: none !important;
+        border: none !important;
+        text-align: center !important;
+    }
+
+    /* CABEÇALHO CENTRALIZADO */
+    .report-header {
+        padding: 15px 0 !important;
+        margin-bottom: 20px !important;
+        border-bottom: 3px solid #004085 !important;
+        page-break-after: avoid !important;
+        text-align: center !important;
+    }
+    
+    .report-header h2 {
+        font-size: 22px !important;
+        margin: 10px 0 !important;
+        text-align: center !important;
+    }
+    
+    .report-header p {
+        margin: 5px 0 !important;
+        font-size: 12px !important;
+        text-align: center !important;
+    }
+    
+    .report-header .sec-title {
+        font-size: 14px !important;
+        text-align: center !important;
+    }
+
+    /* CONTEÚDO PRINCIPAL CENTRALIZADO */
+    .report-container > p {
+        margin: 10px 0 !important;
+        font-size: 14px !important;
+        text-align: center !important;
+        padding: 0 10px !important;
+    }
+    
+    .report-section {
+        margin: 5px auto !important;
+        padding: 15px !important;
+        border: 1px solid #ddd !important;
+        page-break-inside: avoid !important;
+        text-align: left !important;
+        width: 95% !important;
+    }
+    
+    .report-section h3 {
+        font-size: 16px !important;
+        margin: -15px -15px 15px -15px !important;
+        padding: 10px !important;
+        background: #e9ecef !important;
+        text-align: center !important;
+    }
+    
+    .report-section p {
+        margin: 8px 0 !important;
+        font-size: 13px !important;
+        text-align: left !important;
+    }
+
+    /* ASSINATURAS CENTRALIZADAS */
+    .assinatura-area {
+        margin-top: 40px !important;
+        padding-top: 30px !important;
+        display: flex !important;
+        justify-content: space-around !important;
+        text-align: center !important;
+        /* GARANTIR ESTAS DUAS REGRAS */
+        page-break-before: always !important; /* Força início em nova página */
+        page-break-inside: avoid !important; /* Evita corte */
+        width: 100% !important;
+    }
+    /* ... */
+}
+    .assinatura-box {
+        width: 40% !important;
+        text-align: center !important;
+    }
+    
+    .assinatura-line {
+        border-bottom: 2px solid #000 !important;
+        margin-bottom: 8px !important;
+        height: 2px !important;
+        width: 100% !important;
+    }
+    
+    .assinatura-title {
+        font-size: 12px !important;
+        font-weight: bold !important;
+        text-align: center !important;
+    }
+
+    /* REMOVER COMPLETAMENTE OS BOTÕES NO PDF */
+    .report-buttons {
+        display: none !important;
+    }
+
+    /* GARANTIR QUE NÃO HAJA QUEBRAS DESNECESSÁRIAS */
+    .report-section, .assinatura-area, .report-header {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+      
+}
+    
+ 
+                            </style>
+                        </head>
+                        <body>
+                            <div class="report-container" id="report-content">
+                                
+                                <div class="report-header">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <img src="assets/juazeiro-logo-semfundo.png" alt="Prefeitura de Juazeiro do Norte" style="height: 45px; width: auto; display: block; margin-right: 10px;">
+
+                                        <div style="flex-grow: 1;">
+                                            <p>JUAZEIRO DO NORTE-CE</p>
+                                            <p class="sec-title">SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA E CIDADANIA</p>
+                                            <h2>RELATÓRIO DE OCORRÊNCIA</h2>
+                                        </div>
+                                        
+                                        <img src="assets/SESP-SEM-FUNDO.png" alt="Secretaria de Segurança Pública e Cidadania" style="height: 45px; width: auto; display: block; margin-left: 10px;">
+                                    </div>
+                                </div>
+                                
+                                <p><strong>Nº da Ocorrência:</strong> ${ocorrencia.id || 'N/A'}</p>
+                                <p><strong>Data e Hora:</strong> ${dataHoraFormatada}</p>
+                                <p><strong>Localidade:</strong> ${ocorrencia.localidade}</p>
+                                <p><strong>Natureza:</strong> ${ocorrencia.natureza}</p>
+
+                                <div class="report-section">
+                                    <h3>Dados do Suspeito</h3>
+                                    <p><strong>Nome:</strong> ${ocorrencia.nome_suspeito || 'N/A'}</p>
+                                    <p><strong>CPF:</strong> ${ocorrencia.cpf_suspeito || 'N/A'}</p>
+                                    <p><strong>Data Nascimento:</strong> ${ocorrencia.data_nasc_suspeito || 'N/A'}</p>
+                                    <p><strong>Nome da Mãe:</strong> ${ocorrencia.nome_mae_suspeito || 'N/A'}</p>
+                                    ${ocorrencia.imagem ? `<img class="report-image" src="http://localhost:3001/uploads/${ocorrencia.imagem}" alt="Foto do Suspeito">` : ''}
+                                </div>
+
+                                <div class="report-section">
+                                    <h3>Dados da Vítima</h3>
+                                    <p><strong>Nome:</strong> ${ocorrencia.nome_vitima || 'N/A'}</p>
+                                    <p><strong>CPF:</strong> ${ocorrencia.cpf_vitima || 'N/A'}</p>
+                                    <p><strong>Data Nascimento:</strong> ${ocorrencia.data_nasc_vitima || 'N/A'}</p>
+                                    <p><strong>Nome da Mãe:</strong> ${ocorrencia.nome_mae_vitima || 'N/A'}</p>
+                                </div>
+                                
+                                <div class="report-section">
+                                    <h3>Equipe de Atendimento</h3>
+                                    <p><strong>Equipe da Ocorrência:</strong> ${ocorrencia.equipe_frente_ocorrencia || 'N/A'}</p>
+                                    <p><strong>Chefe da Equipe:</strong> ${ocorrencia.chefe_equipe || 'N/A'}</p>
+                                    <p><strong>Patrulheiro 01:</strong> ${ocorrencia.patrulheiro1 || 'N/A'}</p>
+                                    <p><strong>Patrulheiro 02:</strong> ${ocorrencia.patrulheiro2 || 'N/A'}</p>
+                                    <p><strong>Motorista:</strong> ${ocorrencia.motorista || 'N/A'}</p>
+                                    <p><strong>Equipe de Apoio:</strong> ${ocorrencia.equipe_apoio || 'N/A'}</p>
+                                    <p><strong>Composição de Apoio:</strong> ${ocorrencia.composicao_apoio || 'N/A'}</p>
+                                </div>
+
+                                <div class="report-section">
+                                    <h3>Narrativa</h3>
+                                    <p style="white-space: pre-wrap;">${ocorrencia.narrativa || 'N/A'}</p>
+                                </div>
+                                
+                                
+                                <div class="assinatura-area">
+                                    <div class="assinatura-box">
+                                        <div class="assinatura-line"></div>
+                                        <p class="assinatura-title">Secretário(a) de Segurança Pública e Cidadania</p>
+                                    </div>
+                                    <div class="assinatura-box">
+                                        <div class="assinatura-line"></div>
+                                        <p class="assinatura-title">Comandante da Polícia Municipal</p>
+                                    </div>
+                                </div>
+                                <div class="report-buttons">
+                                    <button class="report-button pdf" onclick="gerarPdfDoRelatorio('${nomeSuspeitoEscaped}', '${cpfSuspeitoEscaped}')">Gerar PDF</button>
+                                    <button class="report-button excel" onclick="gerarExcelDoRelatorio(JSON.parse(decodeURIComponent('${encodeURIComponent(ocorrenciaJson)}')))">Gerar Excel</button>
+                                    <button class="report-button csv" onclick="gerarCsvDoRelatorio(JSON.parse(decodeURIComponent('${encodeURIComponent(ocorrenciaJson)}')))">Gerar CSV</button>
+                                </div>
+                            </div>
+                            <script>
+     function gerarPdfDoRelatorio(nome_suspeito, cpf_suspeito) {
+    const element = document.getElementById('report-content');
+    
+    // Oculta os botões via JavaScript antes de renderizar
+    const buttons = element.querySelector('.report-buttons');
+    if (buttons) {
+        buttons.style.display = 'none';
+    }
+
+    const opt = {
+        // CORREÇÃO: Usando a unidade 'mm' para ter mais controle e aumentando a margem inferior (Bottom).
+        margin: [10, 10, 50, 10], // Margem Inferior de 50mm (5cm) - MUITO ESPAÇO EXTRA
+        filename: 'relatorio-' + nome_suspeito.replace(/ /g, '-') + '-' + cpf_suspeito + '.pdf',
+        image: { 
+            type: 'jpeg', 
+            quality: 0.98
+        },
+        html2canvas: { 
+            scale: 2, 
+            useCORS: true,
+            logging: false,
+            // Mantendo scrollHeight e scrollY: 0, que já resolveu a narrativa
+            height: element.scrollHeight, 
+            scrollY: 0,
+        },
+        jsPDF: { 
+            unit: 'mm', // MUDANÇA: Usar 'mm' para margem e formato 'a4'
+            format: 'a4', 
+            orientation: 'portrait' 
+        },
+        // O modo CSS é bom, mas vamos confiar na margem extra para forçar o conteúdo
+        pagebreak: { 
+            mode: 'css' 
+        } 
+    };
+
+    html2pdf().set(opt).from(element).save().then(() => {
+        // Reexibe os botões após o download.
+        if (buttons) {
+            buttons.style.display = 'flex';
+        }
+    }).catch(error => {
+        console.error("Erro no download do PDF:", error);
+        alert("Falha crítica ao gerar o PDF.");
+        if (buttons) {
+            buttons.style.display = 'flex';
+        }
+    });
+}
+                                
+                                function gerarExcelDoRelatorio(ocorrencia) {
+                                    const data = [
+                                        ['Campo', 'Valor'],
+                                        ['Data e Hora', ocorrencia.data_hora_ocorrencia],
+                                        ['Localização', ocorrencia.localidade],
+                                        ['Nome do Suspeito', ocorrencia.nome_suspeito],
+                                        ['CPF do Suspeito', ocorrencia.cpf_suspeito],
+                                        ['Data Nascimento do Suspeito', ocorrencia.data_nasc_suspeito],
+                                        ['Nome Mae do Suspeito', ocorrencia.nome_mae_suspeito],
+                                        ['Nome da Vitima', ocorrencia.nome_vitima],
+                                        ['CPF da Vitima', ocorrencia.cpf_vitima],
+                                        ['Data Nascimento da Vitima', ocorrencia.data_nasc_vitima],
+                                        ['Nome Mae da Vitima', ocorrencia.nome_mae_vitima],
+                                        ['Equipe da Ocorrencia', ocorrencia.equipe_frente_ocorrencia],
+                                        ['Chefe da Equipe', ocorrencia.chefe_equipe],
+                                        ['Patrulheiro 01', ocorrencia.patrulheiro1],
+                                        ['Patrulheiro 02', ocorrencia.patrulheiro2],
+                                        ['Motorista', ocorrencia.motorista],
+                                        ['Equipe de Apoio', ocorrencia.equipe_apoio],
+                                        ['Composição de Apoio', ocorrencia.composicao_apoio],
+                                        ['Narrativa', ocorrencia.narrativa]
+                                    ];
+                                    let csvContent = "data:text/csv;charset=utf-8,";
+                                    data.forEach(rowArray => {
+                                        let row = rowArray.join(';');
+                                        csvContent += row + "\\r\\n";
+                                    });
+                                    var encodedUri = encodeURI(csvContent);
+                                    var link = document.createElement("a");
+                                    link.setAttribute("href", encodedUri);
+                                    link.setAttribute("download", 'relatorio-' + ocorrencia.nome_suspeito.replace(/ /g, '-') + '-' + ocorrencia.cpf_suspeito + '.csv');
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }
+                                function gerarCsvDoRelatorio(ocorrencia) {
+                                    const data = [
+                                        ['Campo', 'Valor'],
+                                        ['Data e Hora', ocorrencia.data_hora_ocorrencia],
+                                        ['Localização', ocorrencia.localidade],
+                                        ['Nome do Suspeito', ocorrencia.nome_suspeito],
+                                        ['CPF do Suspeito', ocorrencia.cpf_suspeito],
+                                        ['Data Nascimento do Suspeito', ocorrencia.data_nasc_suspeito],
+                                        ['Nome Mae do Suspeito', ocorrencia.nome_mae_suspeito],
+                                        ['Nome da Vitima', ocorrencia.nome_vitima],
+                                        ['CPF da Vitima', ocorrencia.cpf_vitima],
+                                        ['Data Nascimento da Vitima', ocorrencia.data_nasc_vitima],
+                                        ['Nome Mae da Vitima', ocorrencia.nome_mae_vitima],
+                                        ['Equipe da Ocorrencia', ocorrencia.equipe_frente_ocorrencia],
+                                        ['Chefe da Equipe', ocorrencia.chefe_equipe],
+                                        ['Patrulheiro 01', ocorrencia.patrulheiro1],
+                                        ['Patrulheiro 02', ocorrencia.patrulheiro2],
+                                        ['Motorista', ocorrencia.motorista],
+                                        ['Equipe de Apoio', ocorrencia.equipe_apoio],
+                                        ['Composição de Apoio', ocorrencia.composicao_apoio],
+                                        ['Narrativa', ocorrencia.narrativa]
+                                    ];
+                                    let csvContent = data.map(e => e.join(";")).join("\\n");
+                                    const blob = new Blob(["\\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+                                    const link = document.createElement('a');
+                                    link.href = URL.createObjectURL(blob);
+                                    link.download = 'relatorio-' + ocorrencia.nome_suspeito.replace(/ /g, '-') + '-' + ocorrencia.cpf_suspeito + '.csv';
+                                    link.style.display = 'none';
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                }
+                            </` + `script>
+                        </body>
+                        </html>
+                    `;
+                    reportWindow.document.write(reportHtml);
+                    reportWindow.document.close();
+                } else {
+                    reportWindow.document.write(`<p>${data.message}</p>`);
+                    reportWindow.document.close();
+                }
+            } catch (error) {
+                reportWindow.document.write('<p>Erro ao carregar dados da ocorrencia.</p>');
+                reportWindow.document.close();
+            }
+        }
+
+
+        
+
+        async function exportarDados(formato) {
+            const token = localStorage.getItem('jwtToken');
+            if (!token) {
+                alert('Você não está autenticado. Faça login novamente.');
+                return;
+            }
+            try {
+                const response = await fetch(`http://localhost:3001/api/ocorrencias/exportar/${formato}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    alert(`Erro ao exportar dados: ${errorData.message}`);
+                    return;
+                }
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = `ocorrencia.${formato}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                a.remove();
+            } catch (error) {
+                alert('Ocorreu um erro ao tentar exportar os dados.');
+            }
+        }
+
+      async function enviarArquivo() {
+    const token = localStorage.getItem('jwtToken');
+    if (!token) {
+        alert('Você não está autenticado. Faça login novamente.');
+        return;
+    }
+
+    const fileInput = document.getElementById('arquivoImportacao');
+    const file = fileInput.files[0];
+
+    if (!file) {
+        alert('Por favor, selecione um arquivo para importar.');
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append('arquivo', file);
+
+    try {
+        const response = await fetch('http://localhost:3001/api/importarOcorrencia', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
+            body: formData,
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert(result.message);
+        } else {
+            alert(`Erro na importação: ${result.message}`);
+        }
+    } catch (error) {
+        console.error('Erro de rede ou no servidor:', error);
+        alert('Ocorreu um erro ao tentar importar o arquivo.');
+    }
+}
+async function deletarOcorrencia(id) {
+    if (!confirm('Tem certeza que deseja deletar esta ocorrência?')) return;
+    const token = localStorage.getItem('jwtToken');
+    try {
+        const response = await fetch(`/api/ocorrencias/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (response.ok) {
+            alert('Ocorrência deletada com sucesso!');
+            document.getElementById('search-form').requestSubmit(); // Recarrega a busca
+        }
+    } catch (error) {
+        alert('Erro ao deletar ocorrência.');
+    }
+}
+
+function abrirAnexos(arquivos) {
+    if (!arquivos) {
+        alert('Nenhum anexo encontrado para esta ocorrência.');
+        return;
+    }
+    // O banco salva como "file1, file2", transformamos em array
+    const lista = arquivos.split(', ');
+    lista.forEach(file => {
+        window.open(`http://localhost:3001/uploads/${file.trim()}`, '_blank');
+    });
+}
+
+// Chama a função de inicialização
+initRelatorioOcorrencia(); 
+
+</script>
+</body>
+<style>
+   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+   
+
+.formulario {
+  width: 100%;
+  max-width: 1850px;
+  background-color: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.top-bar h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.img-top {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.butao {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 30px;
+  background: blue;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.butao:hover {
+  background: darkblue;
+}
+
+.container {
+  background: #ebe4e4;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,255,0.2);
+  margin-top: 20px;
+}
+
+.container h1 {
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+#search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#search-form input, #search-form select, #search-form button {
+  flex: 1 1 150px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+#search-form button {
+  background: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+#search-form button:hover {
+  background: #0056b3;
+}
+
+.export-container {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.export-button {
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pdf-button { background: #007bff; }
+.excel-button { background: #28a745; }
+.csv-button { background: #007bff; }
+
+.tabela {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,255,0.2);
+  margin-top: 20px;
+  overflow-x: auto;
+  padding: 10px;
+}
+
+.tabela h2 {
+  margin-bottom: 10px;
+}/* Container de ações */
+.acoes-container {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 15px !important;
+    align-items: center !important;
+}
+
+/* Estilo do botão transparente apenas para o ícone */
+.btn-icon-only {
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 5px !important;
+    transition: transform 0.2s, opacity 0.2s;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.btn-icon-only:hover {
+    transform: scale(1.2);
+    opacity: 0.8;
+}
+
+/* Cores dos ÍCONES */
+.btn-icon-only.view i { color: #007bff !important; font-size: 24px !important; }   /* Azul */
+.btn-icon-only.attach i { color: #28a745 !important; font-size: 24px !important; } /* Verde */
+.btn-icon-only.delete i { color: #dc3545 !important; font-size: 24px !important; } /* Vermelho */
+
+/* Garantia que o ícone do Boxicons apareça */
+.bx {
+    display: inline-block !important;
+    font-family: 'boxicons' !important;
+}
+.tabela-headers ul{
+  display: grid !important;
+    /* Definimos larguras fixas proporcionais para cada coluna */
+    /* Ajuste os valores de 'fr' se precisar de mais ou menos espaço em alguma coluna */
+    grid-template-columns: 2fr 2fr 1.9fr 2fr 2fr 2fr !important;
+  
+}
+
+.linha-dados {
+    display: grid !important;
+    /* Definimos larguras fixas proporcionais para cada coluna */
+    /* Ajuste os valores de 'fr' se precisar de mais ou menos espaço em alguma coluna */
+    grid-template-columns: 2fr 2.05fr 2fr 2fr 2.1fr 1.9fr !important;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    align-items: center; /* Centraliza verticalmente o conteúdo da linha */
+}
+.linha-dados:hover { background: #f1f1f1; }
+
+
+.tabela-headers li {
+    padding: 12px 8px;
+    background: #f4f4f4;
+    font-weight: bold;
+    text-align: center;
+    border-right: 1px solid #ccc;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.tabela-conteudo {
+  border: 1px solid #ccc;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+
+
+.celula-dados {
+    padding: 10px 8px;
+    text-align: center;
+    border-right: 1px solid #eee;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px; /* Garante altura consistente para fotos e ícones */
+}
+
+
+/* Remove a borda direita da última coluna (Ações) */
+.tabela-headers li:last-child, 
+.celula-dados:last-child {
+    border-right: none;
+}
+
+.celula-dados img {
+  max-width: 50px;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Responsividade extra */
+@media (max-width: 768px) {
+  .top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .butao {
+    width: 100%;
+    text-align: center;
+  }
+  .container h1 {
+    font-size: 16px;
+  }
+}
+</style>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</html>

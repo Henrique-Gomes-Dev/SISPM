@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <title>Relatório Morador em Situação de Rua - Polícia Municipal</title>
+</head>
+
+<body>
+    <div class="formulario">
+        <header class="top-bar">
+            <h2>Relatório - Morador em Situação de Rua</h2>
+            <img src="assets/brasao.jpg" alt="Brasão" class="img-top">
+            <a href="/principal.html" class="butao">Voltar</a>
+        </header>
+
+        <div class="container">
+            <h1>Buscar Morador</h1>
+            <form id="search-form">
+                <input type="text" id="morador" placeholder="Digite o nome, CPF ou RG">
+                <label for="tipoBuscas">Tipo de busca:</label>
+                <select id="tipoBuscas" name="tipoBusca" class="form-select-custom">
+                    <option value="nomeCompleto" selected>Nome</option>
+                    <option value="cpf">CPF</option>
+                    <option value="rg">RG</option>
+                </select>
+                <button type="submit">Buscar</button>
+            </form>
+        </div>
+
+        <div class="export-container">
+            <h3>Importar Relatorio</h3>
+            <div class="export-buttons">
+              <input type="file"  placeholder="arquivo" id="arquivoImportacao" accept=".pdf, .xlsx, .xls, .csv, .docx">
+              <button class="export-button pdf-button" onclick="enviarArquivo()">Importar</button>
+            </div>
+        </div>
+
+        <div class="tabela">
+            <h2>Relatórios</h2>
+            <div class="tabela-headers">
+                <ul>
+                    <li>Nome</li>
+                    <li>CPF</li>
+                    <li>Mãe</li>
+                    <li>Vulgo</li>
+                    <li>Informação</li>
+                    <li>Antecedentes</li>
+                    <li>Entrada POP</li>
+                    <li>Entrada CAPS</li>
+                    <li>Registro Social</li>
+                    <li>Naturalidade</li>
+                    <li>Endereço</li>
+                    <li>Beneficio</li>
+                    <li>Imagem</li>
+                </ul>
+            </div>
+            <div id="results" class="tabela-conteudo"></div>
+        </div>
+    </div>
+<input type="hidden" id="moradorId" value="">
+  <script>
+    
+    // FUNÇÃO DE INICIALIZAÇÃO SPA
+    function initRelatorioMrua() {
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('morador');
+        const searchBySelect = document.getElementById('tipoBuscas');
+        const resultsContainer = document.getElementById('results');
+
+        if (searchForm && searchInput && searchBySelect && resultsContainer) {
+            searchForm.addEventListener('submit', async (e) => {
+                e.preventDefault(); // ESSENCIAL PARA MANTER O SPA
+
+                const searchTerm = searchInput.value.trim();
+                const searchBy = searchBySelect.value; 
+
+                if (!searchTerm) {
+                    alert('Por favor, digite um valor para a busca.');
+                    return;
+                }
+
+                resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">Buscando...</div>';
+                const token = localStorage.getItem('jwtToken');
+
+                if (!token) {
+                    resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: red;">Você não está autenticado. Faça login novamente.</div>';
+                    return;
+                }
+
+                try {
+                    const queryParams = new URLSearchParams();
+                    queryParams.append('tipoBusca', searchBy);
+                    queryParams.append('termoBusca', searchTerm);
+
+                    const queryString = queryParams.toString();
+
+                    const response = await fetch(`http://localhost:3001/api/moradores/busca?${queryString}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        resultsContainer.innerHTML = `<div style="text-align: center; padding: 20px; color: red;">Erro: ${data.message}</div>`;
+                        return;
+                    }
+
+                    resultsContainer.innerHTML = '';
+
+                    if (data.success && data.moradores.length > 0) {
+                        data.moradores.forEach(morador => {
+                            const row = document.createElement('div');
+                            row.className = 'linha-dados';
+                            row.dataset.id = morador.id;
+
+                            // OBS: A ordem deve ser a mesma do cabeçalho HTML
+                            const dataFields = ['nomeCompleto', 'cpf', 'nomeMae', 'vulgo', 'informacao', 'antecedentes', 'registropop',
+                                'entradacaps', 'registropsocial', 'naturalidade', 'endereco', 'beneficio', 'imagen'
+                            ];
+
+                            dataFields.forEach(field => {
+                                const cell = document.createElement('div');
+                                cell.className = 'celula-dados';
+                                
+                                if (field === 'imagen' && morador[field]) {
+                                    const img = document.createElement('img');
+                                    // A URL do upload deve ser absoluta
+                                    img.src = `http://localhost:3001/uploads/${morador[field]}`; 
+                                    img.alt = 'Foto do morador';
+                                    img.style.width = '50px';
+                                    cell.appendChild(img);
+                                } else {
+                                    // CORREÇÃO: Usa 'nomeMae' em vez de 'nome_mae' se o campo de cadastro for 'nomeMae'
+                                    cell.textContent = morador[field] || 'N/A';
+                                }
+                                row.appendChild(cell);
+                            });
+
+                            row.addEventListener('click', () => {
+                                viewReport(morador.id);
+                            });
+
+                            resultsContainer.appendChild(row);
+                        });
+                    } else {
+                        resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px;">Nenhum morador encontrado.</div>';
+                    }
+                } catch (error) {
+                    console.error('Erro na busca:', error);
+                    resultsContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: red;">Ocorreu um erro na busca.</div>';
+                }
+            });
+        }
+    }
+    
+    // Funções ViewReport e Exportar Dados (mantidas)
+    async function viewReport(userId) {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            alert('Erro: Token de autenticação não encontrado.');
+            return;
+        }
+
+        const reportWindow = window.open('', '_blank', 'height=800,width=1000');
+        if (!reportWindow) {
+            alert('O navegador bloqueou a abertura da nova janela. Por favor, permita pop-ups para este site.');
+            return;
+        }
+
+        reportWindow.document.write('<p>Carregando relatório...</p>');
+
+        try {
+            const response = await fetch(`http://localhost:3001/api/moradores/${userId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                
+                const morador = data.morador;
+
+                const reportHtml = `
+                    <!DOCTYPE html>
+                    <html lang="pt-br">
+                    <head>
+                        <title>Relatório de ${morador.nomeCompleto}</title>
+                        <link rel="stylesheet" href="./css/stylerelatorio.css">
+                        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></` + `script>
+                        <style>
+                            body { font-family: sans-serif; padding: 20px; }
+                            .report-container { max-width: 800px; margin: 0 auto; }
+                            .report-title { text-align: center; }
+                            .report-image { max-width: 200px; height: auto; display: block; margin: 20px auto; }
+                            .report-button {
+                                padding: 10px 20px;
+                                background-color: #007bff;
+                                color: white;
+                                border: none;
+                                cursor: pointer;
+                                margin-left: -5%;
+                            }
+                            .report-button.excel {
+                                background-color: #28a745;
+                                margin-left: 25%;
+                            }
+                            .report-button.csv {
+                                background-color: #dc3545;
+                                margin-left: 50%;
+                            }
+                            .report-buttons {
+                                display: flex;
+                                justify-content: center;
+                                gap: 10px;
+                                margin-top: 20px;
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="report-container" id="report-content">
+                            <h2 class="report-title">Relatório de ${morador.nomeCompleto}</h2>
+                            <img class="report-image" src="http://localhost:3001/uploads/${morador.imagen}" alt="Foto do Morador">
+                            <p><strong>CPF:</strong> ${morador.cpf}</p>
+                            <p><strong>RG:</strong> ${morador.rg}</p>
+                            <p><strong>Nome da Mãe:</strong> ${morador.nomeMae}</p>
+                            <p><strong>Vulgo:</strong> ${morador.vulgo}</p>
+                            <p><strong>Informação:</strong> ${morador.informacao}</p>
+                            <p><strong>Antecedentes:</strong> ${morador.antecedentes}</p>
+                            <p><strong>endereço:</strong> ${morador.endereco}</p>
+                            <p><strong>Beneficio:</strong> ${morador.beneficio}</p>
+                            <p><strong>registro de entrada pop:</strong> ${morador.registropop}</p>
+                            <p><strong>registro entrada caps:</strong> ${morador.entradacaps}</p>
+                            <div class="report-buttons">
+                                <button class="report-button pdf" onclick="gerarPdfDoRelatorio('${morador.nomeCompleto}', '${morador.cpf}')">Gerar PDF</button>
+                                <button class="report-button excel" onclick="gerarExcelDoRelatorio(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(morador))}')))">Gerar Excel</button>
+                                <button class="report-button csv" onclick="gerarCsvDoRelatorio(JSON.parse(decodeURIComponent('${encodeURIComponent(JSON.stringify(morador))}')))">Gerar CSV</button>
+                            </div>
+                        </div>
+                        
+                        <script>
+                            function gerarPdfDoRelatorio(nome, cpf) {
+                                const element = document.getElementById('report-content');
+                                html2pdf().from(element).save('relatorio-' + nome.replace(/ /g, '-') + '-' + cpf + '.pdf');
+                            }
+
+                            function gerarExcelDoRelatorio(morador) {
+                                const data = [
+                                    ['Campo', 'Valor'],
+                                    ['Nome Completo', morador.nomeCompleto],
+                                    ['CPF', morador.cpf],
+                                    ['RG', morador.rg],
+                                    ['Nome da Mãe', morador.nomeMae],
+                                    ['Vulgo', morador.vulgo],
+                                    ['Informação', morador.informacao],
+                                    ['Antecedentes', morador.antecedentes],
+                                    ['Endereço', morador.endereco],
+                                    ['Benefício', morador.beneficio],
+                                    ['Registro de entrada pop', morador.registropop],
+                                    ['Registro entrada caps', morador.entradacaps]
+                                ];
+                                let csvContent = "data:text/csv;charset=utf-8,";
+                                data.forEach(rowArray => {
+                                    let row = rowArray.join(';');
+                                    csvContent += row + "\\r\\n";
+                                });
+                                var encodedUri = encodeURI(csvContent);
+                                var link = document.createElement("a");
+                                link.setAttribute("href", encodedUri);
+                                link.setAttribute("download", 'relatorio-' + morador.nomeCompleto.replace(/ /g, '-') + '-' + morador.cpf + '.csv');
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            }
+
+                            function gerarCsvDoRelatorio(morador) {
+                                const data = [
+                                    ['Campo', 'Valor'],
+                                    ['Nome Completo', morador.nomeCompleto],
+                                    ['CPF', morador.cpf],
+                                    ['RG', morador.rg],
+                                    ['Nome da Mãe', morador.nomeMae],
+                                    ['Vulgo', morador.vulgo],
+                                    ['Informação', morador.informacao],
+                                    ['Antecedentes', morador.antecedentes],
+                                    ['Endereço', morador.endereco],
+                                    ['Benefício', morador.beneficio],
+                                    ['Registro de entrada pop', morador.registropop],
+                                    ['Registro entrada caps', morador.entradacaps]
+                                ];
+                                let csvContent = data.map(e => e.join(";")).join("\\n");
+                                const blob = new Blob(["\\ufeff" + csvContent], { type: 'text/csv;charset=utf-8;' });
+                                const link = document.createElement('a');
+                                link.href = URL.createObjectURL(blob);
+                                link.download = 'relatorio-' + morador.nomeCompleto.replace(/ /g, '-') + '-' + morador.cpf + '.csv';
+                                link.style.display = 'none';
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                            }
+                        </` + `script>
+                    </body>
+                    </html>
+                `;
+                reportWindow.document.write(reportHtml);
+                reportWindow.document.close();
+
+            } else {
+                reportWindow.document.write(`<p>${data.message}</p>`);
+                reportWindow.document.close();
+            }
+        } catch (error) {
+            reportWindow.document.write('<p>Erro ao carregar dados do morador.</p>');
+            reportWindow.document.close();
+            console.error('Erro ao carregar relatório:', error);
+        }
+    }
+
+    async function exportarDados(formato) {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            alert('Você não está autenticado. Faça login novamente.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:3001/api/moradores/exportar/${formato}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                alert(`Erro ao exportar dados: ${errorData.message}`);
+                return;
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `moradores.${formato}`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            a.remove();
+        } catch (error) {
+            console.error('Erro na exportação:', error);
+            alert('Ocorreu um erro ao tentar exportar os dados.');
+        }
+    }
+    
+    async function enviarArquivo() {
+        const token = localStorage.getItem('jwtToken');
+        if (!token) {
+            alert('Você não está autenticado. Faça login novamente.');
+            return;
+        }
+
+        const fileInput = document.getElementById('arquivoImportacao');
+        const file = fileInput.files[0];
+        
+        const moradorId = document.getElementById('moradorId').value;
+
+        if (!file) {
+            alert('Por favor, selecione um arquivo para importar.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('arquivo', file);
+        formData.append('moradorId', moradorId); 
+
+        try {
+            const response = await fetch('http://localhost:3001/api/importar', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData,
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert(result.message);
+            } else {
+                alert(`Erro na importação: ${result.message}`);
+            }
+        } catch (error) {
+            console.error('Erro de rede ou no servidor:', error);
+            alert('Ocorreu um erro ao tentar importar o arquivo.');
+        }
+    }
+
+    // CORREÇÃO 1: Chamada da função de inicialização SPA
+    initRelatorioMrua();
+
+</script>
+</body>
+<style>
+   @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+.formulario {
+  width: 100%;
+  max-width: 1850px;
+  background-color: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.top-bar h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.img-top {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.butao {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 30px;
+  background: blue;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none; /* Adicionado para <a> */
+  display: inline-block; /* Adicionado para <a> */
+}
+
+.butao:hover {
+  background: darkblue;
+}
+
+.container {
+  background: #ebe4e4;
+  padding: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,255,0.2);
+  margin-top: 20px;
+}
+
+.container h1 {
+  margin-bottom: 15px;
+  font-size: 18px;
+}
+
+#search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#search-form input, #search-form select, #search-form button {
+  flex: 1 1 150px;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+#search-form button {
+  background: #007bff;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+#search-form button:hover {
+  background: #0056b3;
+}
+
+.export-container {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.export-button {
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pdf-button { background: #007bff; }
+.excel-button { background: #28a745; }
+.csv-button { background: #007bff; }
+
+.tabela {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,255,0.2);
+  margin-top: 20px;
+  overflow-x: auto;
+  padding: 10px;
+}
+
+.tabela h2 {
+  margin-bottom: 10px;
+}
+
+.tabela-headers ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  list-style: none;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+}
+
+.tabela-headers li {
+  padding: 10px;
+  background: #f9f9f9;
+  font-weight: bold;
+  text-align: center;
+  border-right: 1px solid #ccc;
+}
+.tabela-headers li:last-child { border-right: none; }
+
+.tabela-conteudo {
+  border: 1px solid #ccc;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.linha-dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+.linha-dados:hover { background: #f1f1f1; }
+
+.celula-dados {
+  padding: 8px;
+  text-align: center;
+  border-right: 1px solid #eee;
+  font-size: 14px;
+}
+.celula-dados:last-child { border-right: none; }
+
+.celula-dados img {
+  max-width: 50px;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Responsividade extra */
+@media (max-width: 768px) {
+  .top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .butao {
+    width: 100%;
+    text-align: center;
+  }
+  .container h1 {
+    font-size: 16px;
+  }
+}
+</style>
+</html>

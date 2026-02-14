@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Viaturas - Polícia Municipal</title>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="formulario">
+      <img src="assets/logo-policia.jpeg" class="img-top" alt="Logo Polícia">
+      <h2>Cadastro de Viaturas e Mps</h2>
+   <form id="cadastro_viaturas">
+      <div class="foto-container">
+        <label for="input-foto" class="foto-label">
+          <img id="preview-foto" src="#" alt="Pré-visualização" class="foto-preview">
+          <span id="foto">Selecionar foto</span>
+        </label>
+        <input type="file" id="input-foto" name="imagem" accept="image/*">
+      </div>
+
+   
+        <div class="form-grid">
+
+          <div class="form-group">
+            <input type="datetime-local" id="date" name="data_hora_registro" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="marca" placeholder="Marca do veículo" name="marca" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="modelo" placeholder="Modelo do veículo" name="modelo" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="fabricante" placeholder="Fabricante do veículo" name="fabricante" required>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="chassi" placeholder="Chassi do veículo" name="chassi" required>
+          </div>
+
+          <div class="form-group">
+            <select id="grupamento" name="grupo_responsavel" required>
+              <option value="" selected disabled>Selecione o Grupamento</option>
+              <option value="inspetoria">Inspetoria</option>
+              <option value="base-centro">Base centro</option>
+              <option value="maria da penha">Maria da penha</option>
+              <option value="gtm">Gtm</option>
+              <option value="gptran">Gptram</option>
+              <option value="rope">Rope</option>
+              <option value="gam">Gam</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="placa" placeholder="Placa do veículo" name="placa" maxlength="11" required>
+          </div>
+
+          <div class="button-group">
+            <a href="http://localhost:3001/principal.html">
+              <button type="button" class="but-voltar">Voltar</button>
+            </a>
+            <button type="submit" id="botao-salvar">Salvar</button>
+          </div> 
+        </div>      
+      </form>
+
+    </div>
+  </div>
+
+<script>
+(function() {
+    // 1. Definições Iniciais com IDs Corrigidos
+    const token = localStorage.getItem('jwtToken');
+    const form = document.getElementById('cadastro_viaturas');
+    const inputFoto = document.getElementById('input-foto');
+    const preview = document.getElementById('preview-foto'); // ID corrigido conforme seu HTML
+    const labelFoto = document.getElementById('foto'); // ID do texto "Selecionar foto"
+
+    // 2. Lógica para mostrar a foto assim que selecionada
+    if (inputFoto) {
+        inputFoto.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (preview) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block'; // Mostra a imagem
+                    }
+                    if (labelFoto) {
+                        labelFoto.style.display = 'none'; // Esconde o texto "Selecionar foto"
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // 3. Envio do Formulário
+    if (form) {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btnSalvar = document.getElementById('botao-salvar');
+            if(btnSalvar) btnSalvar.disabled = true;
+
+            const formData = new FormData(this);
+
+            try {
+                const response = await fetch('http://localhost:3001/api/viaturas/cadastrar', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}` //
+                    },
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    alert("✅ Viatura cadastrada com sucesso!");
+                    this.reset();
+                    if (preview) preview.style.display = 'none'; // Volta ao estado inicial
+                    if (labelFoto) labelFoto.style.display = 'block';
+                } else {
+                    alert("❌ Erro: " + (result.message || "Erro ao salvar"));
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert("⚠️ Erro de conexão com o servidor.");
+            } finally {
+                if(btnSalvar) btnSalvar.disabled = false;
+            }
+        });
+    }
+})();
+</script>
+</body>
+<style>
+
+
+
+/* ======== CONTAINER ======== */
+.container {
+  width: 100%;
+  max-width: 1850px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 30px;
+}
+
+.formulario {
+  text-align: center;
+}
+
+.img-top {
+  width: 100px;
+  height: auto;
+  border-radius: 8px;
+}
+
+h2 {
+  margin: 15px 0;
+  color: #2b2b2b;
+}
+
+/* ======== FOTO PREVIEW ======== */
+.foto-container {
+  margin: 15px 0;
+  position: relative;
+}
+
+.foto-label {
+  display: inline-block;
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  padding: 10px;
+  cursor: pointer;
+  width: 150px;
+  height: 150px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.foto-label span {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  width: 100%;
+  font-size: 14px;
+  color: #666;
+}
+
+.foto-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+#input-foto {
+  display: none;
+}
+
+/* ======== FORM GRID ======== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  font-size: 15px;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #007bff;
+}
+
+.form-textarea textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* ======== BUTTONS ======== */
+.button-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 25px; 
+ 
+}
+
+
+.but-voltar {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+    justify-content: flex-end;
+ 
+ 
+}
+
+
+#botao-salvar {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+  color: #fff;
+  
+  
+  
+  
+}
+
+.but-voltar {
+  background: #1d11c2;
+
+}
+
+.but-voltar:hover {
+  background: #493fcc;
+}
+
+#botao-salvar {
+  background: #1d11c2;
+  color: #ffff;
+}
+
+#botao-salvar:hover {
+  background: #493fcc;
+}
+
+/* ======== RESPONSIVIDADE ======== */
+@media (max-width: 600px) {
+  .container {
+    padding: 20px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .foto-label {
+    width: 120px;
+    height: 120px;
+  }
+}
+
+
+</style>
+
+</html>

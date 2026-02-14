@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Banco de Horas - SISPM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+   
+</head>
+<body>
+
+<div class="container">
+    <div class="secao-titulo">
+        <h3><i class="fas fa-users-cog"></i> Gerenciamento de Banco por Policial</h3>
+        <div class="busca-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="busca-gcm" placeholder="Buscar por Nome de Guerra..." onkeyup="filtrarTabelaGCM()">
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="tabela-banco">
+            <thead>
+                <tr>
+                    <th>Policial</th>
+                    <th>Matrícula</th>
+                    <th>Créditos Acumulados</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="lista-gcm-banco">
+                <tr><td colspan="4" style="text-align:center; padding:20px;">Carregando efetivo...</td></tr>
+            </tbody>
+        </table>
+        
+    </div>
+    <div class="pagination-container">
+    <div id="pagination-numbers"></div>
+</div>
+
+    <button onclick="abrirModalBanco()" class="btn-novo-registro">
+        <i class="fas fa-plus-circle"></i> Novo Lançamento de Crédito
+    </button>
+</div>
+
+<div id="modalBancoHoras" class="modal-sobreposta">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus-circle"></i> Novo Lançamento de Crédito</h3>
+            <button onclick="fecharModalBanco()" class="close-btn">&times;</button>
+        </div>
+        <div style="flex-grow: 1;">
+            <iframe src="/pages/cad_banco_horas.html" id="iframeBancoHoras" style="width: 100%; height: 100%; border: none;"></iframe>
+        </div>
+    </div>
+</div>
+
+<div id="modalDetalhesBanco" class="modal-sobreposta">
+    <div class="modal-content" style="max-width: 900px; height: 80vh;">
+        <div class="modal-header" style="background: #3498db;">
+            <h3><i class="fas fa-history"></i> Histórico de Créditos</h3>
+            <button onclick="fecharModalDetalhes()" class="close-btn">&times;</button>
+        </div>
+        <div id="corpo-detalhes" style="padding: 20px; overflow-y: auto; flex-grow: 1;">
+            </div>
+    </div>
+</div>
+
+<div id="modalEditarRegistro" class="modal-sobreposta">
+    <div class="modal-content" style="max-width: 500px;">
+        <div class="modal-header" style="background: #f1c40f;">
+            <h3><i class="fas fa-edit"></i> Editar Lançamento</h3>
+            <button onclick="fecharModalEditar()" class="close-btn">&times;</button>
+        </div>
+        <form id="form-editar-banco" style="padding: 20px;">
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>Tipo de Apreensão</label>
+                <select id="edit-tipo" required>
+                    <option value="ARMA DE FOGO">ARMA DE FOGO</option>
+                    <option value="VEÍCULO RECUPERADO">VEÍCULO RECUPERADO</option>
+                    <option value="TRÁFICO DE DROGAS">TRÁFICO DE DROGAS</option>
+                    <option value="OUTROS">OUTROS</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Quantidade de Horas</label>
+                <input type="number" id="edit-horas" required>
+            </div>
+            <div class="form-group">
+                <label>Motivo/Observação</label>
+                <textarea id="edit-motivo" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn-salvar" style="width: 100%; margin-top: 10px;">Salvar Alterações</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem('jwtToken') || window.parent.localStorage.getItem('jwtToken');
+
+    // 1. Carregar lista real do banco de dados
+  let paginaAtual = 1;
+
+async function carregarListaBanco(pagina = 1) {
+    paginaAtual = pagina;
+    const tbody = document.getElementById('lista-gcm-banco');
+    // Mostra feedback visual de carregamento
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Processando dados...</td></tr>';
+    
+    try {
+        const res = await fetch(`/api/banco-horas/lista-geral?pagina=${pagina}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            renderizarTabela(data.lista);
+            renderizarPaginacao(data.totalPaginas, data.paginaAtual);
+        }
+    } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Erro ao conectar com o servidor.</td></tr>';
+    }
+}
+
+
+function renderizarPaginacao(total, atual) {
+    const container = document.getElementById('pagination-numbers');
+    if (!container) return; // Segurança caso a div suma
+    container.innerHTML = '';
+
+    for (let i = 1; i <= total; i++) {
+        const btn = document.createElement('button');
+        btn.innerText = i;
+        btn.className = `page-btn ${i === atual ? 'active' : ''}`;
+        // Ao clicar, chama a lista passando o número da página
+        btn.onclick = () => carregarListaBanco(i); 
+        container.appendChild(btn);
+    }
+}
+
+    async function excluir(id) {
+    if (!confirm("Deseja realmente remover todos os registros de banco de horas deste policial?")) return;
+
+    try {
+        const res = await fetch(`/api/banco-horas/limpar/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            alert("Registros removidos com sucesso!");
+            carregarListaBanco(); // Atualiza a tabela na hora
+        }
+    } catch (err) {
+        alert("Erro ao tentar excluir registros.");
+    }
+}
+       
+    
+    // 2. Filtro de Busca Local
+  async function filtrarTabelaGCM() {
+    const termo = document.getElementById('busca-gcm').value.trim();
+    const tbody = document.getElementById('lista-gcm-banco');
+
+    if (termo.length === 0) {
+        return carregarListaBanco();
+    }
+
+    // Aguarda pelo menos 3 caracteres para evitar requisições desnecessárias
+    if (termo.length < 3) return; 
+
+    try {
+        const res = await fetch(`/api/banco-horas/busca?nome=${encodeURIComponent(termo)}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            renderizarTabela(data.lista); // Use uma função auxiliar para renderizar
+        }
+    } catch (err) {
+        console.error("Erro na busca:", err);
+    }
+}
+
+// Crie esta função para evitar repetição de código
+function renderizarTabela(lista) {
+    const tbody = document.getElementById('lista-gcm-banco');
+    tbody.innerHTML = '';
+    
+    if (lista.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Nenhum registro encontrado.</td></tr>';
+        return;
+    }
+
+    lista.forEach(item => {
+        // DEFINIÇÃO DAS VARIÁVEIS QUE ESTAVAM FALTANDO
+        const statusCor = item.status == 1 ? '#27ae60' : '#d12727'; 
+        const statusTexto = item.status == 1 ? '(Ativo)' : '(Inativo/Afastado)';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>
+                <i class="fas fa-circle" style="color: ${statusCor}; font-size: 10px; margin-right: 5px;"></i>
+                GCM ${item.nome_guerra} <small style="color: #666;">${statusTexto}</small>
+            </td>
+            <td>${item.matricula}</td>
+            <td><span class="badge-horas">${item.total_horas || 0}h</span></td>
+            <td>
+                <div class="acoes-tabela">
+                    <button class="btn-tabela view" onclick="visualizar(${item.usuario_id})"><i class="fas fa-eye"></i></button>
+                
+                    <button class="btn-tabela delete" onclick="excluir(${item.usuario_id})"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+//FUNÇAO PARA ABRIR ANEXO DO USARIO NA TABELA, NO BOTAO DO ICONE DO OLHINHO
+async function visualizar(idUsuario) {
+    const modal = document.getElementById('modalDetalhesBanco');
+    const corpo = document.getElementById('corpo-detalhes');
+    modal.style.display = "flex";
+    corpo.innerHTML = '<p style="text-align:center;">Buscando registros...</p>';
+
+    try {
+        const res = await fetch(`/api/banco-horas/detalhes/${idUsuario}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.registros.length > 0) {
+            let html = `
+                <table class="tabela-banco">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Motivo</th>
+                            <th>Horas</th>
+                            <th>Anexo</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+            
+            // Localize dentro da função visualizar(idUsuario) o loop data.registros.forEach
+data.registros.forEach(reg => {
+    const dataFormat = new Date(reg.data_registro).toLocaleDateString('pt-BR');
+    html += `
+        <tr>
+            <td>${dataFormat}</td>
+            <td>${reg.tipo_apreensao}</td>
+            <td>${reg.motivo}</td>
+            <td><strong>+${reg.quantidade_horas}h</strong></td>
+            <td>
+                <div class="acoes-tabela">
+                    <button class="btn-tabela edit" onclick="abrirEdicaoDireta(${reg.id})" title="Editar este registro"><i class="fas fa-edit"></i></button>
+                    
+                    ${reg.arquivo_pdf ? 
+                        `<a href="/uploads/${reg.arquivo_pdf}" target="_blank" class="btn-tabela view"><i class="fas fa-file-pdf"></i></a>` : 
+                        '<span style="color:gray;">Sem PDF</span>'}
+                </div>
+            </td>
+        </tr>`;
+});
+
+html += '</tbody></table>';
+            corpo.innerHTML = html;
+        } else {
+            corpo.innerHTML = '<p style="text-align:center;">Nenhum registro detalhado encontrado para este policial.</p>';
+        }
+    } catch (err) {
+        corpo.innerHTML = '<p style="text-align:center; color:red;">Erro ao carregar detalhes.</p>';
+    }
+}
+
+// Abre a modal e preenche os dados atuais do registro
+async function abrirEdicaoDireta(idRegistro) {
+    try {
+        const res = await fetch(`/api/banco-horas/registro/${idRegistro}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            // Preenche a modal de edição com os dados reais do banco
+            document.getElementById('edit-id').value = data.registro.id;
+            document.getElementById('edit-tipo').value = data.registro.tipo_apreensao;
+            document.getElementById('edit-horas').value = data.registro.quantidade_horas;
+            document.getElementById('edit-motivo').value = data.registro.motivo;
+            
+            document.getElementById('modalEditarRegistro').style.display = 'flex';
+        }
+    } catch (err) {
+        alert("Erro ao buscar dados para edição.");
+    }
+}
+
+// Envia a atualização para o servidor
+document.getElementById('form-editar-banco').onsubmit = async function(e) {
+    e.preventDefault();
+    const id = document.getElementById('edit-id').value;
+    
+    const dados = {
+        tipo: document.getElementById('edit-tipo').value,
+        horas: document.getElementById('edit-horas').value,
+        motivo: document.getElementById('edit-motivo').value
+    };
+
+    try {
+        const res = await fetch(`/api/banco-horas/editar/${id}`, {
+            method: 'PUT',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}` 
+            },
+            body: JSON.stringify(dados)
+        });
+
+        const result = await res.json();
+        if (result.success) {
+            alert("Registro atualizado com sucesso!");
+            fecharModalEditar();
+            carregarListaBanco(paginaAtual); // Recarrega a lista principal
+        }
+    } catch (err) {
+        alert("Erro ao salvar alterações.");
+    }
+};
+
+function fecharModalEditar() {
+    document.getElementById('modalEditarRegistro').style.display = 'none';
+}
+
+
+function fecharModalDetalhes() {
+    document.getElementById('modalDetalhesBanco').style.display = "none";
+}
+
+
+
+
+
+
+    // 3. Funções da Modal
+    function abrirModalBanco() {
+        document.getElementById('modalBancoHoras').style.display = "flex";
+        document.getElementById('iframeBancoHoras').contentWindow.location.reload();
+    }
+
+    function fecharModalBanco() {
+        document.getElementById('modalBancoHoras').style.display = "none";
+        carregarListaBanco(); // Atualiza a tabela após fechar
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('modalBancoHoras');
+        if (event.target == modal) fecharModalBanco();
+    }
+
+    // Inicialização
+    carregarListaBanco();
+
+</script>
+ <style>
+        :root { --primary: #030347; --secondary: #d12727; --bg: #f0f2f5; --accent: #1d11c2; --success: #27ae60; }
+        body { font-family: 'Montserrat', sans-serif; background: transparent; margin: 0; padding: 0px; }
+        
+        .container { max-width: 100%; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: none; }
+
+.pagination-container {
+    display: flex;
+    justify-content: flex-end; /* Garante o alinhamento à direita */
+    margin-top: 15px;
+    padding-right: 10px;
+}
+
+.page-btn {
+    padding: 8px 14px;
+    margin-left: 5px;
+    border: 1px solid #ddd;
+    background: white;
+    color: var(--primary);
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.page-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.page-btn:hover:not(.active) {
+    background: #eef;
+}
+        /* Cabeçalho e Busca */
+        .secao-titulo { margin-top: 10px; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .secao-titulo h3 { color: var(--primary); margin: 0; }
+        
+        .busca-wrapper { position: relative; width: 300px; }
+        .busca-wrapper i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #888; }
+        .busca-wrapper input { width: 100%; padding: 10px 10px 10px 40px; border: 1px solid #ddd; border-radius: 20px; outline: none; transition: 0.3s; }
+        .busca-wrapper input:focus { border-color: var(--accent); box-shadow: 0 0 5px rgba(29, 17, 194, 0.2); }
+
+        /* Tabela de Gerenciamento */
+        .table-responsive { background: white; border-radius: 12px; overflow: hidden; border: 1px solid #eee; margin-top: 20px; }
+        .tabela-banco { width: 100%; border-collapse: collapse; }
+        .tabela-banco th { background: var(--primary); color: white; padding: 15px; text-align: left; font-size: 14px; }
+        .tabela-banco td { padding: 12px 15px; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .tabela-banco tr:hover { background: #f8f9ff; }
+
+        .badge-horas { background: #e8f0fe; color: var(--accent); padding: 5px 12px; border-radius: 15px; font-weight: bold; }
+        
+        /* Botões de Ação */
+        .acoes-tabela { display: flex; gap: 8px; }
+        .btn-tabela { border: none; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; color: white; display: flex; align-items: center; justify-content: center; transition: 0.3s; }
+        .btn-tabela.view { background: #3498db; }
+        .btn-tabela.edit { background: #f1c40f; }
+        .btn-tabela.delete { background: var(--secondary); }
+        .btn-tabela:hover { opacity: 0.8; transform: scale(1.1); }
+
+        .btn-novo-registro { background: var(--accent); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 10px; transition: 0.3s; margin-top: 20px; }
+        .btn-novo-registro:hover { background: var(--primary); transform: translateY(-2px); }
+
+        /* Modal Sobreposta */
+        .modal-sobreposta { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 800px; height: 85vh; border-radius: 15px; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 18px; }
+        .close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+    </style>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Patrulhamento - SISPM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+   
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <img src="assets/logo-transparente.png" alt="">
+                    <h1>Policia Municipal</h1>
+                    <h2>Controle de policias Ativos</h2>
+                    
+                </div>
+                <a href="/principal.html" class="back-btn" role="button">
+                    <i class="fas fa-arrow-left"></i> Voltar ao Dashboard
+                </a>
+            </div>
+        </header>
+
+        <div class="dashboard-cards">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Total do Efetivo</h3>
+                <div class="number" id="totalefetivos">0</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-person-military-pointing"></i>
+                </div>
+                <h3>Policia Ativas</h3>
+                <div class="number" id="policiasAtivos">0</div> 
+            </div>
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-chart-column"></i>
+                    
+                </div>
+                <h3>Policia em Patrulha</h3> 
+                <div class="number" id="policiasPatrulha">0</div>
+                <div class="subtext" id="percentualPatrulha">0% Policia em Serviço</div>
+            </div>
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <i class="fa-solid fa-umbrella-beach"></i>
+                </div>
+                <h3>Policia em Atestado, Afastado ou de Ferias</h3>
+                <div class="number" id="policiaAtestadoAfastadoFerias">0</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h2 style="margin-bottom: 20px;">Lista de Efetivo</h2>
+            <table id="tabelapolicia">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome Completo</th>
+                        <th>Nome de Guerra</th>
+                        <th>Nivel de acesso</th>
+                         <th>Matricula</th>
+                        <th>Status</th>
+                        <th>posto/patrulha</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="corpoTabela">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // O TOAST DEVE SER GLOBAL PARA ACESSAR O DIV #toast
+        const toast = document.getElementById('toast');
+
+        //* essa função para mostrar notificação*//
+        function mostrarToast(mensagem, isError = false) {
+            if (!toast) return;
+            toast.textContent = mensagem;
+            toast.className = 'toast' + (isError ? ' error' : '');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Função principal de carregamento de dados e re-mapeamento de DOM
+        async function carregarEfetivos() {
+            try {
+                // *** CORREÇÃO: RE-MAPEAMENTO DOS ELEMENTOS DENTRO DA FUNÇÃO ***
+                const corpoTabela = document.getElementById('corpoTabela');
+                const totalEfetivos = document.getElementById('totalefetivos'); 
+                const policiasAtivos = document.getElementById('policiasAtivos'); 
+                const policiasPatrulha = document.getElementById('policiasPatrulha');
+                const percentualPatrulha = document.getElementById('percentualPatrulha');
+                const policiaAtestadoAfastadoFerias = document.getElementById('policiaAtestadoAfastadoFerias');
+                // ***************************************************************
+
+                // Checagem de existência da tabela
+                if (!corpoTabela) return; 
+
+                const token = localStorage.getItem('jwtToken');
+                if (!token) {
+                    mostrarToast('Erro: Token de autenticação ausente.', true);
+                    return;
+                }
+                
+                const response = await fetch('/api/efetivo', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'Erro de conexão/API.' }));
+                    throw new Error(errorData.message || 'Erro ao carregar efetivo');
+                }
+                
+                const data = await response.json();
+                if (data.success) {
+                    exibirEfetivos(data.efetivo, corpoTabela); // Passa corpoTabela para a função
+                    atualizarEstatisticas(data.efetivo, { // Passa objetos DOM para a função de estatísticas
+                        totalEfetivos, policiasAtivos, policiasPatrulha, percentualPatrulha, policiaAtestadoAfastadoFerias
+                    });
+                } else {
+                    throw new Error(data.message || 'Erro ao carregar efetivo');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                mostrarToast('Erro ao carregar efetivo: ' + error.message, true);
+            }
+        }
+
+        // Função para exibir efetivo na tabela
+        function exibirEfetivos(efetivo, corpoTabela) { // Recebe corpoTabela
+            corpoTabela.innerHTML = '';
+            
+            efetivo.forEach(policial => {
+                const tr = document.createElement('tr');
+                
+                const statusAtivo = policial['status-policia'] == 1;
+                const statusPatrulha = policial.posto_patrulha == 1;
+                
+                // Usamos innerHTML para o markup estático e criamos o botão e o switch separadamente
+                tr.innerHTML = `
+                    <td>${policial.id}</td>
+                    <td>${policial.nome_completo}</td>
+                    <td>${policial.nome_guerra}</td>
+                    <td>${policial.nivel_acesso}</td>
+                    <td>${policial.matricula}</td>
+                    
+                    <td>
+                        <span class="status-badge ${statusAtivo ? 'status-active' : 'status-inactive'}">
+                            ${statusAtivo ? 'Em Serviço' : 'Afastado'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${statusPatrulha ? 'status-patrulha' : 'status-base'}">
+                            ${statusPatrulha ? 'Em Patrulha' : 'Na Base'}
+                        </span>
+                    </td>
+                    <td class="acoes-cell">
+                        </td>
+                `;
+                
+                // ----------------------------------------------------
+                // *** CORREÇÃO 1: CRIANDO E ANEXANDO LISTENERS VIA JS ***
+                // ----------------------------------------------------
+                const actionsCell = tr.querySelector('.acoes-cell');
+                const actionsDiv = document.createElement('div');
+                actionsDiv.style.display = 'flex';
+                actionsDiv.style.gap = '10px';
+                actionsDiv.style.alignItems = 'center';
+
+                // 1. SWITCH (Status Ativo/Afastado)
+                const switchLabel = document.createElement('label');
+                switchLabel.className = 'switch';
+                const switchInput = document.createElement('input');
+                switchInput.type = 'checkbox';
+                switchInput.checked = statusAtivo;
+                
+                // Adiciona o listener diretamente ao elemento do DOM
+                switchInput.addEventListener('change', () => {
+                    // O status é o valor do checkbox (true=1, false=0)
+                    atualizarStatusEfetivo(policial.id, switchInput.checked ? 1 : 0);
+                });
+                
+                const sliderSpan = document.createElement('span');
+                sliderSpan.className = 'slider';
+                switchLabel.appendChild(switchInput);
+                switchLabel.appendChild(sliderSpan);
+                actionsDiv.appendChild(switchLabel);
+
+                // 2. BOTÃO (Iniciar/Finalizar Patrulha)
+                const patrulhaBtn = document.createElement('button');
+                patrulhaBtn.className = 'action-btn';
+                patrulhaBtn.textContent = statusPatrulha ? 'Finalizar Patrulha' : 'Iniciar Patrulha';
+                
+                // Desabilita se não estiver em serviço (statusAtivo = false)
+                patrulhaBtn.disabled = !statusAtivo; 
+
+                // Adiciona o listener diretamente ao elemento do DOM
+                patrulhaBtn.addEventListener('click', () => {
+                    // O novo status é o oposto do status atual
+                    alternarPatrulha(policial.id, statusPatrulha ? 0 : 1);
+                });
+
+                actionsDiv.appendChild(patrulhaBtn);
+                actionsCell.appendChild(actionsDiv);
+                // ----------------------------------------------------
+                
+                corpoTabela.appendChild(tr);
+            });
+        }
+
+        let paginaAtual = 1;
+
+async function carregarEfetivo(pagina = 1) {
+    const token = localStorage.getItem('jwtToken');
+    const response = await fetch(`/api/efetivo?page=${pagina}&limit=5`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await response.json();
+
+    if (data.success) {
+        renderizarTabela(data.efetivo); // Sua função atual de criar linhas
+        renderizarPaginacao(data.pagination);
+    }
+}
+
+function renderizarPaginacao(info) {
+    const container = document.getElementById('paginacao-container');
+    container.innerHTML = '';
+
+    for (let i = 1; i <= info.totalPages; i++) {
+        const botao = document.createElement('button');
+        botao.innerText = i;
+        botao.className = info.currentPage === i ? 'btn-pag-ativo' : 'btn-pag';
+        botao.onclick = () => carregarEfetivo(i);
+        container.appendChild(botao);
+    }
+}
+
+        // Função para atualizar estatísticas (recebe os objetos DOM)
+        function atualizarEstatisticas(efetivo, domElements) {
+            const total = efetivo.length;
+            const ativas = efetivo.filter(e => e['status-policia'] == 1).length;
+            const patrulha = efetivo.filter(e => e['status-policia'] == 1 && e.posto_patrulha == 1).length;
+            const feriasafastado = efetivo.filter(e => e['status-policia'] == 0).length;
+            
+            // ATUALIZAÇÃO SEGURA DOS CARDS:
+            if (domElements.totalEfetivos) domElements.totalEfetivos.textContent = total;
+            if (domElements.policiasAtivos) domElements.policiasAtivos.textContent = ativas;
+            if (domElements.policiasPatrulha) domElements.policiasPatrulha.textContent = patrulha;
+            if (domElements.policiaAtestadoAfastadoFerias) domElements.policiaAtestadoAfastadoFerias.textContent = feriasafastado;
+            
+            // Calcular percentual
+            const percentual = ativas > 0 ? Math.round((patrulha / ativas) * 100) : 0;
+            if (domElements.percentualPatrulha) domElements.percentualPatrulha.textContent = `${percentual}% Policiais em Patrulha`;
+        }
+
+        // Função para atualizar status do Policial (Ativo/Afastado)
+        async function atualizarStatusEfetivo(id, status) {
+            try {
+                const token = localStorage.getItem('jwtToken');
+                if (!token) { mostrarToast('Erro: Token de autenticação ausente.', true); return; }
+
+                if (status === 0) { alternarPatrulha(id, 0); }
+                
+                const response = await fetch(`/api/efetivo/${id}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}` 
+                    },
+                    body: JSON.stringify({ status: status })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'Erro ao atualizar status.' }));
+                    throw new Error(errorData.message || 'Erro ao atualizar status');
+                }
+                
+                const data = await response.json();
+                if (data.success) {
+                    mostrarToast(`Status do Policial ${id} atualizado com sucesso!`);
+                    carregarEfetivos();
+                } else {
+                    throw new Error(data.message || 'Erro ao atualizar status');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                mostrarToast('Erro ao atualizar status: ' + error.message, true);
+                carregarEfetivos();
+            }
+        }
+
+        // Função para alternar status de patrulha
+        async function alternarPatrulha(id, status) {
+            try {
+                const token = localStorage.getItem('jwtToken');
+                if (!token) { mostrarToast('Erro: Token de autenticação ausente.', true); return; }
+
+                const response = await fetch(`/api/efetivo/${id}/patrulha`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ patrulha: status })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ message: 'Erro ao atualizar patrulha.' }));
+                    throw new Error(errorData.message || 'Erro ao atualizar patrulha');
+                }
+                
+                const data = await response.json();
+                if (data.success) {
+                    mostrarToast(`Status de patrulha do Policial ${id} atualizado com sucesso!`);
+                    carregarEfetivos();
+                } else {
+                    throw new Error(data.message || 'Erro ao atualizar patrulha');
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                mostrarToast('Erro ao atualizar patrulha: ' + error.message, true);
+                carregarEfetivos();
+            }
+        }
+
+        // **** FUNÇÃO DE INICIALIZAÇÃO SPA ****
+        function initEfetivosPage() {
+            carregarEfetivos();
+        }
+        
+        // Chama a função de inicialização imediatamente
+        initEfetivosPage();
+    </script>
+</body>
+ <style>
+          .container {
+                   width: 100%;
+  max-width: 1850px;
+  background: #fff;
+  border-radius: 15px;
+  padding: 30px;
+        }
+
+        img{
+            display: flex;
+            max-width: 15%;
+            margin-left:auto;
+          
+        }
+
+        header {
+            background: #030347;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        h2 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.3s;
+            text-decoration: none; /* Para a tag <a> */
+            white-space: nowrap;
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #2a5298;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .card .subtext {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+        }
+
+/*AQUI COMEÇA O CSS PARA DAEIXAR VIZIVEL BOTOES NUMERAIS DE PAGINAÇAO*/
+        #paginacao-container {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+    padding-bottom: 20px;
+}
+
+.btn-pag {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    background: #fff;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.btn-pag-ativo {
+    padding: 8px 15px;
+    border: 1px solid #1d11c2;
+    background: #1d11c2;
+    color: #fff;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background-color: #e7f7ef;
+            color: #0d8b5e;
+        }
+
+        .status-inactive {
+            background-color: #fef2f2;
+            color: #dc2626;
+        }
+
+        .status-patrulha {
+            background-color: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .status-base {
+            background-color: #f8f9fa;
+            color: #6b7280;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .action-btn {
+            background-color: #1e3c72;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: #2a5298;
+        }
+
+        .action-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #0d8b5e;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.error {
+            background-color: #dc2626;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</html>

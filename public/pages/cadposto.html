@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Posto de Serviço - SISPM</title>
+ 
+</head>
+<body>
+  <div class="container">
+    <div class="formulario">
+      <img src="assets/logo-policia.jpeg" class="img-top" alt="Logo">
+      <h2>Cadastro de Posto de Serviço</h2>
+      
+      <form id="form-cad-posto">
+        <div class="foto-container">
+          <label for="input-foto-posto" class="foto-label">
+            <img id="preview-posto" src="#" alt="Pré-visualização" class="foto-preview">
+            <span id="label-foto">Selecionar foto do local</span>
+          </label>
+          <input type="file" name="foto_posto" id="input-foto-posto" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <input type="text" name="nome_posto" placeholder="Nome do Posto (Ex: Base Centro)" required>
+          </div>
+          <div class="form-group">
+            <input type="text" name="cep" placeholder="CEP (00000-000)">
+          </div>
+          <div class="form-group">
+            <input type="text" name="endereco" placeholder="Endereço Completo">
+          </div>
+
+          <div class="form-group">
+            <input type="text" name="nome_responsavel" placeholder="Nome do Responsavel do posto">
+          </div>
+
+          <div class="form-group">
+            <input type="text" name="contato_responsavel" placeholder="contato Responsavel (00)0.0000-0000">
+          </div>
+          
+          <div class="form-group">
+            <select id="select-guardas">
+              <option value="">Clique para adicionar policiais ao posto...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+    <select name="inspetor_responsavel" required>
+        <option value="">Selecione o Inspetor...</option>
+        <option value="Inspetor J. Morais">Inspetor J. Morais</option>
+        <option value="Inspetor Belino">Inspetor Belino</option>
+        <option value="Inspetor Conrrado">Inspetor Conrrado</option>
+        <option value="Inspetor Matuzalem">Inspetor Matuzalem</option>
+    </select>
+</div>
+
+          <div id="container-tags" class="tags-container"></div>
+
+          <div class="turnos-section">
+            <h3>Selecione o Turno do Posto</h3>
+            <div class="turnos-grid">
+              <label class="turno-option turno-24h"><input type="radio" name="turno_posto" value="24H" checked> 24H (Plantão 24h)</label>
+              <label class="turno-option turno-ta"><input type="radio" name="turno_posto" value="TA"> TA (Turno A - Dia)</label>
+              <label class="turno-option turno-tb"><input type="radio" name="turno_posto" value="TB"> TB (Turno B - Noite)</label>
+              <label class="turno-option turno-f"><input type="radio" name="turno_posto" value="F"> F (Folga Mensal)</label>
+              <label class="turno-option turno-adm"><input type="radio" name="turno_posto" value="ADM"> ADM (Expediente)</label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button type="button" class="but-voltar" onclick="loadContent('/principal.html')">Voltar</button>
+            <button type="submit" id="botao-salvar">Salvar Posto</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<script>
+(function() {
+    const token = localStorage.getItem('jwtToken');
+    const select = document.getElementById('select-guardas');
+    const containerTags = document.getElementById('container-tags');
+    const inputFotoPosto = document.getElementById('input-foto-posto');
+    const previewPosto = document.getElementById('preview-posto');
+    const labelFotoPosto = document.getElementById('label-foto');
+    const form = document.getElementById('form-cad-posto');
+    
+    let guardasSelecionados = [];
+
+    // Função global para remoção no SPA
+    window.removerGuarda = function(id) {
+        guardasSelecionados = guardasSelecionados.filter(gid => gid !== id);
+        const tag = document.getElementById(`tag-${id}`);
+        if (tag) tag.remove();
+    };
+
+    // Pré-visualização da Imagem
+    if (inputFotoPosto) {
+        inputFotoPosto.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (previewPosto) {
+                        previewPosto.src = e.target.result;
+                        previewPosto.style.display = 'block';
+                    }
+                    if (labelFotoPosto) labelFotoPosto.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Carregar policiais
+    async function carregarPoliciais() {
+        try {
+          const token = localStorage.getItem('jwtToken');
+            const res = await fetch('/api/efetivo', { 
+              headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            if (data.success && select) {
+                select.innerHTML = '<option value="">Clique para adicionar policiais ao posto...</option>';
+                data.efetivo.forEach(g => {
+                    const opt = document.createElement('option');
+                    opt.value = g.id;
+                    opt.textContent = g.nome_guerra;
+                    select.appendChild(opt);
+                });
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    // Adicionar Tag
+    if (select) {
+        select.addEventListener('change', function() {
+            const id = this.value;
+            const nome = this.options[this.selectedIndex].text;
+            if (id && !guardasSelecionados.includes(id)) {
+                guardasSelecionados.push(id);
+                const div = document.createElement('div');
+                div.className = 'guarda-tag';
+                div.id = `tag-${id}`;
+                div.innerHTML = `
+                    <span>${nome}</span> 
+                    <i class='bx bx-x-circle' onclick="window.removerGuarda('${id}')"></i>
+                `;
+                if (containerTags) containerTags.appendChild(div);
+            }
+            this.value = ""; 
+        });
+    }
+
+    // Salvamento
+    if (form) {
+        form.onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.append('guardas_vinculados', JSON.stringify(guardasSelecionados));
+            const turnoElem = document.querySelector('input[name=\"turno_posto\"]:checked');
+            if (turnoElem) formData.append('turno_referencia', turnoElem.value);
+
+            try {
+                const res = await fetch('http://localhost:3001/api/escalas/cadastro', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                if (res.ok) { 
+                    alert("Posto cadastrado com sucesso!"); 
+                    if (typeof loadContent === 'function') loadContent('/principal.html'); 
+                } else {
+                    const erro = await res.json();
+                    alert("Erro ao salvar: " + erro.message);
+                }
+            } catch (err) { alert("Erro ao conectar com o servidor."); }
+        };
+    }
+
+    carregarPoliciais();
+})();
+</script>
+</body>
+ <style>
+    /* Estilos baseados no seu projeto original */
+    .container { width: 100%; max-width: 1850px; background: #fff; border-radius: 15px; padding: 30px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); margin: 0 auto; }
+    .formulario { text-align: center; }
+    .img-top { width: 100px; height: auto; border-radius: 8px; }
+    h2 { margin: 15px 0; color: #2b2b2b; }
+    
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px; text-align: left; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; outline: none; font-size: 15px; }
+
+    /* Estilo das Tags de Guardas com exclusão funcional */
+    .tags-container {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 15px;
+      border: 1px dashed #1d11c2;
+      border-radius: 8px;
+      min-height: 60px;
+      background: #f8f9ff;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .guarda-tag {
+      background: #1d11c2;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    /* Ajuste de visibilidade do ícone X */
+    .guarda-tag i { 
+      cursor: pointer; 
+      font-size: 20px; 
+      color: #fff; /* Garante que o X seja branco sobre o fundo azul */
+      transition: color 0.2s, transform 0.2s; 
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .guarda-tag i:hover { 
+      color: #ff4d4d; /* Fica vermelho ao passar o mouse */
+      transform: scale(1.2);
+    }
+
+    /* Seção de Turnos Horizontal */
+    .turnos-section {
+      grid-column: 1 / -1;
+      margin-top: 25px;
+      background: #fdfdfd;
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #eee;
+    }
+    .turnos-section h3 { font-size: 16px; margin-bottom: 15px; color: #030347; text-align: left; }
+    .turnos-grid { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+    .turno-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.3s;
+    }
+
+    /* Cores Institucionais corrigidas conforme imagem */
+    .turno-24h { background-color: #99ddad; }
+    .turno-ta { background-color: #fff9c4; }
+    .turno-tb { background-color: #f3e5f5; }
+    .turno-f { background-color: #ffebee; }
+    .turno-adm { background-color: #e8f5e9; }
+
+    /* Foto e Botões */
+    .foto-container { margin: 15px 0; text-align: center; }
+    .foto-label { display: inline-block; border: 2px dashed #ccc; border-radius: 10px; padding: 10px; cursor: pointer; width: 150px; height: 150px; overflow: hidden; position: relative; }
+    .foto-preview { width: 100%; height: 100%; object-fit: cover; display: none; }
+    
+    .button-group { display: flex; justify-content: flex-end; gap: 15px; margin-top: 25px; grid-column: 1 / -1; }
+    .but-voltar, #botao-salvar { padding: 10px 20px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; color: #fff; background: #1d11c2; }
+    .but-voltar { background: #6c757d; }
+  </style>
+</html>

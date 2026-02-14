@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro Ocorrência - Polícia Municipal</title>
+
+</head>
+
+<body>
+  <div class="formulario">
+    <img src="./../assets/logo-policia.jpeg" class="img-top" alt="Logo Polícia">
+    <h2>Cadastro da Ocorrência</h2>
+
+    <form id="relatorios">
+      <div class="foto-container">
+        <label for="input-foto" class="foto-label">
+          <span class="placeholder">FOTO DO SUSPEITO<br>Clique para adicionar</span> 
+          <img id="preview-foto" src="#" class="foto-preview" alt="Pré-visualização">
+        </label>
+        <input type="file" name="imagem" id="input-foto" accept="image/*" onchange="previewImage(event)">
+      </div>
+
+      <div class="campos-wrapper"> 
+        <div class="field-group">
+          <label for="date">Data e Hora da Ocorrência</label>
+          <input type="datetime-local" id="date" name="data_hora_ocorrencia" >
+        </div>
+
+        <div class="field-group">
+  <label for="natureza-search">Natureza da Ocorrência</label>
+  <input type="text" id="natureza-search" placeholder="Digite para filtrar tipificação do crime...">
+  <div style="display: flex; gap: 10px;">
+    <select id="natureza" name="natureza"></select>
+    <button type="button" id="adicionar-natureza-btn" style="background: #28a745; color: white; padding: 0 20px; width: auto; min-width: 50px;">+</button>
+  </div>
+</div>
+
+      <div id="selected-naturezas" class="selected-options-container"></div>
+
+      <div class="field-group">
+        <label for="local">Local da Ocorrência</label>
+        <input type="text" id="local" name="localidade" placeholder="Digite o local da ocorrência">
+      </div>
+
+      <div class="field-group">
+  <label>Anexar Arquivos (Imagens e PDFs)</label>
+  <div class="upload-area" id="upload-area">
+    <p>Clique ou arraste arquivos aqui</p>
+    <input type="file" id="anexos" name="arquivos_ocorrencia" multiple accept="image/*,application/pdf" style="display: none;">
+    <button type="button" onclick="document.getElementById('anexos').click()" style="background: #28a745; font-size: 14px; padding: 5px 15px;">Selecionar Arquivos</button>
+  </div>
+  <div id="lista-anexos" class="selected-options-container" style="margin-top: 10px; min-height: auto;">
+    </div>
+</div>
+
+      
+      <fieldset>
+        <legend>
+          Dados do Suspeito 
+          <button type="button" onclick="adicionarCampo('container-suspeitos')" style="background: #28a745; color: white; padding: 5px 10px; font-size: 12px;">+ Adicionar</button>
+        </legend>
+        <div id="container-suspeitos">
+          <div class="linha-dinamica">
+            <input type="text" name="nome_suspeito[]" placeholder="Nome do Suspeito">
+            <input type="date" name="data_nasc_suspeito[]" placeholder="Data Nasc.">
+            <input type="text" name="cpf_suspeito[]" placeholder="CPF" class="cpf-mask">
+            <input type="text" name="nome_mae_suspeito[]" placeholder="Nome da Mãe">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>
+          Dados da Vítima
+          <button type="button" onclick="adicionarCampo('container-vitimas')" style="background: #28a745; color: white; padding: 5px 10px; font-size: 12px;">+ Adicionar</button>
+        </legend>
+        <div id="container-vitimas">
+          <div class="linha-dinamica">
+            <input type="text" name="nome_vitima[]" placeholder="Nome da Vítima">
+            <input type="date" name="data_nasc_vitima[]" placeholder="Data Nasc.">
+            <input type="text" name="cpf_vitima[]" placeholder="CPF" class="cpf-mask">
+            <input type="text" name="nome_mae_vitima[]" placeholder="Nome da Mãe">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Composição da Equipe</legend>
+        <select name="equipe_frente_ocorrencia" >
+          <option value="">Selecione a equipe</option>
+          <option value="TRANSITO">GRUPAMENTO DE TRÂNSITO</option>
+          <option value="TRANSITO">Base Centro</option>
+          <option value="TRANSITO">INSPETORIA</option>
+          <option value="MARIA-PENHA">MARIA DA PENHA</option>
+          <option value="GTM">GRUPO TÁTICO MOTORIZADO</option>
+          <option value="AMBIENTAL">GRUPO AMBIENTAL</option>
+          <option value="ROPE">GRUPAMENTO ROPE</option>
+        </select>
+        <input type="text" name="chefe_equipe" placeholder="Chefe da Equipe">
+        <input type="text" name="motorista" placeholder="Motorista">
+        <input type="text" name="patrulheiro1" placeholder="1º Patrulheiro">
+        <input type="text" name="patrulheiro2" placeholder="2º Patrulheiro">
+
+        <legend>Equipe em Apoio</legend>
+        <select name="equipe_apoio">
+          <option value="">Selecione a equipe de apoio</option>
+          <option value="TRANSITO">GRUPAMENTO DE TRÂNSITO</option>
+          <option value="TRANSITO">Base Centro</option>
+          <option value="TRANSITO">INSPETORIA</option>
+          <option value="MARIA-PENHA">MARIA DA PENHA</option>
+          <option value="GTM">GRUPO TÁTICO MOTORIZADO</option>
+          <option value="AMBIENTAL">GRUPO AMBIENTAL</option>
+          <option value="ROPE">GRUPAMENTO ROPE</option>
+          <option value="BASE">GRUPAMENTO BASE CENTRO</option>
+        </select>
+        <input type="text" name="composicao_apoio" placeholder="Composição Apoio">
+      </fieldset>
+
+      <fieldset>
+        <legend>Narrativa da Ocorrência</legend>
+        <textarea name="narrativa" placeholder="Descreva os fatos ocorridos..." ></textarea>
+      </fieldset>
+<div class="botoes">
+  <button type="button" class="but-voltar">Voltar Dashboard</button>
+  <button type="submit" class="botao-salvar">Salvar Ocorrência</button>
+</div>
+
+    </form>
+  </div>
+
+<script>
+window.adicionarCampo = function(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const primeiraLinha = container.querySelector('.linha-dinamica');
+    const novaLinha = primeiraLinha.cloneNode(true);
+    novaLinha.querySelectorAll('input').forEach(input => input.value = '');
+    const btnRemover = document.createElement('button');
+    btnRemover.type = 'button';
+    btnRemover.innerHTML = 'x';
+    btnRemover.className = 'btn-remover';
+    btnRemover.onclick = () => novaLinha.remove();
+    novaLinha.appendChild(btnRemover);
+    container.appendChild(novaLinha);
+};
+
+let todanaturezas = [];
+let selectedNaturezaValues = [];
+const token = localStorage.getItem('jwtToken');
+
+// AQUI ESSE CODIGO A BAIXO CHAMA CLICAVEL BOTAO VOLTAR AO DASH//
+
+document.querySelector('.but-voltar').addEventListener('click', function(e) {
+    e.preventDefault(); // Impede o navegador de recarregar a página inteira
+    
+    // Altera a URL na barra de endereços sem recarregar
+    const url = this.getAttribute('href') || '/principal.html';
+    window.history.pushState({}, '', url);
+    
+    // Chama a função que troca o conteúdo da tela dinamicamente
+    if (typeof window.minhaFuncaoDeNavegação === 'function') {
+        window.minhaFuncaoDeNavegação(url); 
+    } else {
+        window.location.href = url;
+    }
+});
+
+
+function renderSelectedNaturezas() {
+    const container = document.getElementById('selected-naturezas');
+    if (!container) return;
+    container.innerHTML = '';
+    selectedNaturezaValues.forEach(value => {
+        const tag = document.createElement('div');
+        tag.className = 'natureza-tag';
+        tag.textContent = value;
+        const removeBtn = document.createElement('span');
+        removeBtn.className = 'remove-tag';
+        removeBtn.textContent = 'x';
+        removeBtn.onclick = () => {
+            selectedNaturezaValues = selectedNaturezaValues.filter(v => v !== value);
+            renderSelectedNaturezas();
+        };
+        tag.appendChild(removeBtn);
+        container.appendChild(tag);
+    });
+}
+
+function preencherSelect(lista) {
+    const select = document.getElementById('natureza');
+    if (!select) return;
+    select.innerHTML = '<option disabled selected>Selecione a natureza</option>';
+    lista.forEach(n => {
+        const opt = document.createElement('option');
+        opt.value = opt.textContent = n;
+        select.appendChild(opt);
+    });
+}
+
+async function carregarNaturezas() {
+    try {
+        // A rota correta usa o prefixo /api/utils definido no server.js
+        const response = await fetch('/api/utils/naturezas', { 
+            headers: { 'Authorization': `Bearer ${token}` } 
+        });
+        const data = await response.json();
+        if (data.success) {
+            // Mapeia os nomes das naturezas conforme sua tabela no banco
+            todanaturezas = data.naturezas.map(n => n.nome_natureza);
+            preencherSelect(todanaturezas);
+        }
+    } catch (e) { console.error("Erro ao carregar naturezas:", e); }
+}
+
+function initOcorrenciaForm() {
+    setTimeout(() => {
+        carregarNaturezas();
+        const form = document.getElementById('relatorios');
+        const naturezaSelect = document.getElementById('natureza');
+
+        if (document.getElementById('natureza-search')) {
+            document.getElementById('natureza-search').oninput = (e) => {
+                const filtradas = todanaturezas.filter(n => n.toLowerCase().includes(e.target.value.toLowerCase()));
+                preencherSelect(filtradas);
+            };
+        }
+
+        if (document.getElementById('adicionar-natureza-btn')) {
+            document.getElementById('adicionar-natureza-btn').onclick = () => {
+                if (naturezaSelect.value && !selectedNaturezaValues.includes(naturezaSelect.value) && naturezaSelect.selectedIndex !== 0) {
+                    selectedNaturezaValues.push(naturezaSelect.value);
+                    renderSelectedNaturezas();
+                }
+                naturezaSelect.selectedIndex = 0;
+            };
+        }
+
+        if (document.getElementById('remover-natureza-btn')) {
+            document.getElementById('remover-natureza-btn').onclick = () => {
+                selectedNaturezaValues = [];
+                renderSelectedNaturezas();
+            };
+        }
+
+        if (form) {
+            form.onsubmit = async (e) => {
+                e.preventDefault();
+                const formData = new FormData(form);
+                formData.set('natureza', selectedNaturezaValues.join(', '));
+                if (!formData.get('composicao_apoio')) formData.set('composicao_apoio', '');
+
+                try {
+                   const response = await fetch('/api/ocorrencias/cadastrar', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const resData = await response.json();
+                    if (response.ok) {
+                        alert(resData.message);
+                        form.reset();
+                        selectedNaturezaValues = [];
+                        renderSelectedNaturezas();
+                        
+                        document.querySelectorAll('#container-suspeitos, #container-vitimas').forEach(c => {
+                            const linhas = c.querySelectorAll('.linha-dinamica');
+                            for(let i = 1; i < linhas.length; i++) linhas[i].remove();
+                        });
+
+                        const preview = document.getElementById('preview-foto');
+                        if (preview) { preview.src = '#'; preview.style.display = 'none'; }
+                        if (document.querySelector('.placeholder')) document.querySelector('.placeholder').style.display = 'block';
+                    } else {
+                        alert('Erro: ' + resData.message);
+                    }
+                } catch (err) { alert('Erro na conexão.'); }
+            };
+        }
+    }, 50);
+}
+
+window.previewImage = function(event) {
+    const input = event.target;
+    const preview = document.getElementById('preview-foto');
+    const placeholder = document.querySelector('.placeholder');
+
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block'; // Garante que a imagem apareça
+            if (placeholder) placeholder.style.display = 'none'; // Esconde o texto
+        };
+
+        reader.readAsDataURL(input.files[0]);
+    }
+};
+
+
+// ESSA FUNÇÃO A BAIXO PARA ANEXAR VARIOS ARQUIVOS NO CADSATROS DA OCOREEENCIA, COMO TCO, b.o E OUTROS
+//SEJA EM IMAGENS OU PDFS
+let arquivosAcumulados = []; // Array global para guardar os arquivos
+
+document.getElementById('anexos').addEventListener('change', function(e) {
+    const lista = document.getElementById('lista-anexos');
+    const novosArquivos = Array.from(e.target.files);
+    
+    // Adiciona os novos arquivos ao nosso array global
+    arquivosAcumulados = [...arquivosAcumulados, ...novosArquivos];
+    
+    renderizarListaAnexos();
+});
+
+function renderizarListaAnexos() {
+    const lista = document.getElementById('lista-anexos');
+    lista.innerHTML = ''; 
+    
+    arquivosAcumulados.forEach((file, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'arquivo-tag';
+        tag.innerHTML = `
+            <span>${file.name}</span>
+            <span class="remove-tag" onclick="removerArquivo(${index})">x</span>
+        `;
+        lista.appendChild(tag);
+    });
+}
+
+window.removerArquivo = function(index) {
+    arquivosAcumulados.splice(index, 1); // Remove do array
+    renderizarListaAnexos(); // Atualiza a tela
+};
+
+
+</script>
+
+<style>
+    /* ESTILOS ESPECÍFICOS DO FORMULÁRIO */
+    .formulario {
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      padding: 25px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .img-top {
+      width: 100px;
+      margin: 0 auto 20px;
+      display: block;
+      border-radius: 8px;
+    }
+    
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #030347;
+    }
+    
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+  /* Procure e altere para isso: */
+.campos-wrapper {
+  display: grid;
+  grid-template-columns: 1fr; /* Mudado de 1fr 1fr para 1fr */
+  gap: 20px;
+}
+    
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      background: rgba(13,172,97,0.1);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    
+    fieldset {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 15px;
+      display: grid;
+      gap: 12px;
+    }
+    
+    legend {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #030347;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .linha-dinamica {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 2fr; /* Ajusta as proporções dos inputs na linha */
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: end;
+  position: relative;
+}
+    
+    .btn-remover {
+      position: absolute;
+      right: -30px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #f44336;
+      color: white;
+      border: none;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .botoes-dupla {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    
+    .botoes {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+    
+    button {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+      transition: background-color 0.3s;
+    }
+
+
+    .botoes-dupla {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end; /* Alinha os botões à direita */
+  margin: 20px 0;
+}
+    
+    .botao-salvar {
+      background: #030347;
+      color: white;
+    }
+    
+    .botao-salvar:hover {
+      background: #1a1a5b;
+    }
+    
+    .but-voltar {
+      background: #6c757d;
+      color: white;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .but-voltar:hover {
+      background: #5a6268;
+    }
+    .foto-container {
+  width: 180px; /* Um pouco maior para destaque */
+  height: 180px;
+  border: 2px dashed #3a098a;
+  border-radius: 8px;
+  margin: 0 auto 30px; /* Centraliza horizontalmente e dá espaço embaixo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(58, 9, 138, 0.2);
+  background: #fdfdfd;
+}
+    
+.upload-area {
+  border: 2px dashed #030347;
+  padding: 20px;
+  text-align: center;
+  border-radius: 8px;
+  background: rgba(3, 3, 71, 0.05);
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.upload-area:hover {
+  background: rgba(3, 3, 71, 0.1);
+}
+
+.arquivo-tag {
+  background: #6c757d;
+  color: white;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+   .foto-preview {
+      display: none;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    
+    #input-foto {
+      display: none;
+    }
+    
+    .placeholder {
+      font-size: 14px;
+      color: #888;
+      text-align: center;
+      padding: 10px;
+    }
+    
+    .selected-options-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      min-height: 50px;
+    }
+    
+    .natureza-tag {
+      background: #007bff;
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .remove-tag {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 0 2px;
+    }
+    
+    .remove-tag:hover {
+      color: #ffcccb;
+    }
+    
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .campos-wrapper {
+        grid-template-columns: 1fr;
+      }
+      
+      .linha-dinamica {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+      
+      .btn-remover {
+        position: static;
+        transform: none;
+        width: 100%;
+        border-radius: 4px;
+        margin-top: 5px;
+      }
+      
+      .foto-container {
+        float: none;
+        margin: 0 auto 20px;
+      }
+      
+      .botoes {
+        flex-direction: column;
+      }
+    }
+  </style>
+</body>
+</html>
