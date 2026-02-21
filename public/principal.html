@@ -1,33 +1,25 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<<<<<<< HEAD
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
     <title>Sistema Policia Municipal - SISPM</title>
 
    
-=======
-    <link rel="stylesheet" href="css/style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <title>Policia Municipal</title>
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
 </head>
-
 <body>
-<<<<<<< HEAD
     
     <div class="main-container">
-       <aside class="sidebar" id="sidebar">
-    <div class="logo-container">
-        <img src="assets/logo-transparente.png" alt="Brasão da Guarda Municipal" class="logo">
-        <button id="collapse-btn" class="collapse-toggle"><i class="fas fa-chevron-left"></i></button>
-        <button id="close-menu-btn" class="menu-toggle-btn"><i class="fas fa-times"></i></button>
-    </div>
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="assets/logo-transparente.png" alt="Brasão da Guarda Municipal" class="logo">
+                <button id="close-menu-btn" class="menu-toggle-btn"><i class="fas fa-times"></i></button>
+            </div>
             <nav class="nav-menu">
                 <ul>
                     <li><a href="/principal.html" class="nav-item active">DASHBOARD</a></li> 
@@ -35,11 +27,11 @@
                     <li class="dropdown-item">
                         <a class="nav-item dropbtn">Cadastros <i class="fas fa-chevron-down"></i></a>
                         <div class="dropdown-content">
-                            <a href="/cadUsuario">Cadastrar Policia</a>
+                            <a href="/cadUsuario">Policia Municipal</a>
+                            <a href="/cadposto">Posto Serviço</a>
                             <a href="/cadMoradorRua">Morador Situação de Rua</a>
-                            <a href="/cadastro_viatura">Viaturas</a>
-                            <a href="/cadposto">Cadastrar Posto de Serviços</a>
-                            <a href="http://localhost:3001/cadEquipamentos.html">Equipamentos</a>
+                            <a href="/cadastro_viatura">Viaturas e Mps</a>
+                            <a href="/cadEquipamentos">Equipamentos</a>
                         </div>
                     </li>
                     
@@ -47,9 +39,9 @@
                         <a class="nav-item dropbtn">Operacional <i class="fas fa-chevron-down"></i></a>
                         <div class="dropdown-content">
                             <a href="/ocorrencia">Registro de Ocorrências</a>
-                            <a href="http://localhost:3001/rondas.html">Controle de Rondas</a>
-                            <a href="http://localhost:3001/patrulhas.html">Patrulhas</a>
-                            <a href="http://localhost:3001/areas_risco.html">Áreas de Risco</a>
+                            <a href="/rondas.html">Controle de Rondas</a>
+                            <a href="/patrulhas.html">Patrulhas</a>
+                            <a href="/areas_risco.html">Áreas de Risco</a>
                         </div>
                     </li>
                     
@@ -58,20 +50,20 @@
                         <div class="dropdown-content">
                             <a href="/relatorioOcorrencia">Relatório de Ocorrências</a>
                             <a href="/relatarioMrua">Relatório morador situação de rua</a>
-                            <a href="http://localhost:3001/relatorioServico.html">Relatório de Serviço</a>
-                            <a href="http://localhost:3001/relatorioRondas.html">Relatório de Rondas</a>
-                            <a href="http://localhost:3001/estatisticas.html">Estatísticas</a>
+                            <a href="/relatorioServico">Relatório de Serviço</a>
+                            <a href="/relatorioRondas">Relatório de Rondas</a>
+                            <a href="/estatisticas">Estatísticas</a>
                         </div>
                     </li>
                     
                     <li class="dropdown-item">
                         <a class="nav-item dropbtn">Patrimônio <i class="fas fa-chevron-down"></i></a>
                         <div class="dropdown-content">
-                            <a href="http://localhost:3001/armamento.html">Controle de Armamento</a>
-                            <a href="http://localhost:3001/cautelar.html">Cautelamento</a>
+                            <a href="/armamento">Controle de Armamento</a>
+                            <a href="/cautelar">Cautelamento</a>
                             <a href="/viaturas">Gestão de Viaturas</a>
-                            <a href="http://localhost:3001/equipamentos.html">Equipamentos</a>
-                            <a href="http://localhost:3001/manutencao.html">Manutenção</a>
+                            <a href="/equipamentos">Equipamentos</a>
+                            <a href="/manutencao">Manutenção</a>
                         </div>
                     </li>
 
@@ -79,13 +71,9 @@
                         <a class="nav-item dropbtn">Escalas <i class="fas fa-chevron-down"></i></a>
                         <div class="dropdown-content">
                             <a href="/escala">Escala Normal</a>
-                            <a href="/datalista">Permulta Escalados</a>
-                            <!--
-                            <a href="/afastamentos">Atualizar Status do Policia</a>
-                            -->
-                            <a href="http://localhost:3001/escala-extra.html">Plantões Extra</a>
+                            <a href="/escala-extra">Plantões Extra</a>
                             <a href="/bancodehoras">Banco de Horas</a>
-                            <a href="http://localhost:3001/folga.html">Controle de Folgas</a>
+                            <a href="/datalista">Remanejar</a>
                         </div>
                     </li>
 
@@ -270,60 +258,8 @@
                             <a href="http://localhost:3001/relatorioOcorrencia.html" class="acessar-link">
                                 <span>Acessar</span> <i class="fa-solid fa-arrow-right"></i>
                             </a>
-=======
-    <div class="estrelas"></div>
-  
-    <div class="formulario">
-      <img class="logo-pm" src="assets/logo-policia.jpeg" alt="Logo da Polícia Municipal">
-    <h1>Login Policia Municipal</h1>
-    
-        <form id="loginForm">
-            <label class="label" for="nivel">Nivel de Acesso</label>
-            <select id="tipoAcesso" name="tipoAcesso" class="form-select-custom">    
-                <option value="Operacional" selected>Operacional</option>
-                <option value="Tatico">Tatico</option>
-                <option value="Estrategico">Estrategico</option>
-            </select>
 
-            <div class="input">
-                <input type="text" id="identificador" name="nomeGuerra" required>
-                <input type="password" id="senha" name="senha" required>
-            </div>
-            
-            <div class="div1user">
-                <i class='bx bxs-user'></i>
-            </div>
-            <div class="div2cadeado">
-                <i class='bx bxs-lock-alt'></i>
-            </div>
-            
-            <a href="redefinicao.html">Esqueceu sua senha? Clique aqui!</a>
 
-            <div id="bot-voltar">
-                <a href="cadUsuario.html" id="Cadastrar" class="cadastrar">Cadastre-se</a>
-            </div>
-            <button type="submit" id="entra" class="entrar">Entrar</button>
-            <img src="./assets/logo.jpeg" >
-            <img class="pre" src="assets/logo-prefeitura2.jpg" >
-        </form>
-    </div>
-           
-    <div id="message" class="message"></div>
-    <div id="loadingMessage" class="loading-message" style="display: none;">
-        Carregando... Por favor, aguarde.
-    </div>
-    
-    <script>
-        // ✅ CORREÇÃO: URL base única
-        const BASE_URL = 'https://login-production-0c35.up.railway.app';
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const loginForm = document.getElementById('loginForm');
-            
-            console.log('Login Form:', loginForm);
-
-<<<<<<< HEAD
                         </div>
                         
                         <div class="card card-emergency">
@@ -360,25 +296,44 @@
                         </div>
                     </div>
 
-                    <div class="quick-actions">
-                        <h3>Ações Rápidas</h3>
-                        <div class="actions-grid">
-                            <button class="action-btn">
-                                <i class="fas fa-ambulance"></i>
-                                <span>Chamar Suporte</span>
-                            </button>
-                            <button class="action-btn">
-                                <i class="fas fa-map-marker-alt"></i>
-                                <span>Minha Localização</span>
-                            </button>
-                            <button class="action-btn">
-                                <i class="fas fa-phone-alt"></i>
-                                <span>Contatos de Emergência</span>
-                            </button>
-                            <button class="action-btn">
-                                <i class="fas fa-file-pdf"></i>
-                                <span>Gerar Relatório</span>
-                            </button>
+                   <div class="quick-actions">
+    <h3>Ações Rápidas</h3>
+    <div class="actions-grid">
+        <button class="action-btn">
+            <i class="fas fa-ambulance"></i>
+            <span>Chamar Suporte</span>
+        </button>
+        <button class="action-btn">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>Minha Localização</span>
+        </button>
+        <button class="action-btn">
+            <i class="fas fa-phone-alt"></i>
+            <span>Contatos de Emergência</span>
+        </button>
+        
+        <div class="btn-integrado-container">
+            <select id="filtro-mes-relatorio" class="select-embutido">
+                <option value="GERAL">RELATÓRIO GERAL</option>
+                <option value="1">JANEIRO</option>
+                <option value="2">FEVEREIRO</option>
+                <option value="3">MARÇO</option>
+                <option value="4">ABRIL</option>
+                <option value="5">MAIO</option>
+                <option value="6">JUNHO</option>
+                <option value="7">JULHO</option>
+                <option value="8">AGOSTO</option>
+                <option value="9">SETEMBRO</option>
+                <option value="10">OUTUBRO</option>
+                <option value="11">NOVEMBRO</option>
+                <option value="12">DEZEMBRO</option>
+            </select>
+            <button class="btn-acao-pdf" onclick="gerarRelatorioEstrategicoPDF()">
+                <i class="fas fa-file-invoice"></i> Gerar PDF
+            </button>
+        </div>
+    </div>
+</div>
                         </div>
                     </div>
                 </div>
@@ -386,7 +341,26 @@
             </div>
     </div>
 
-   
+<!--funçao html modal abaixo para fazer aparecer um pagina sobre a pagina de dashbord-->
+  
+
+<div id="modalHomologacaoCmd" class="modal-sobreposta" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+    <div class="modal-content" style="background: #f4f6f9; width: 95%; max-width: 1000px; max-height: 90vh; border-radius: 15px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #333;">
+        
+        <div class="modal-header" style="background: #030347; color: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 1.3rem; letter-spacing: 1px;"><i class="fas fa-gavel"></i> PARECER DO COMANDO: HOMOLOGAÇÃO DE AFASTAMENTO</h3>
+            <button onclick="fecharModalHomologacao()" style="background: none; border: none; color: white; font-size: 28px; cursor: pointer; opacity: 0.8;">&times;</button>
+        </div>
+
+        <div id="lista-pendente-modal" style="padding: 30px; overflow-y: auto; flex-grow: 1; background: #fff;">
+            </div>
+
+        <div class="modal-footer" style="padding: 15px 30px; background: #f1f1f1; text-align: right; border-top: 1px solid #ddd;">
+            <button onclick="fecharModalHomologacao()" style="padding: 10px 25px; border-radius: 8px; border: 1px solid #ccc; background: #fff; color: #333; font-weight: bold; cursor: pointer;">FECHAR PAINEL</button>
+        </div>
+    </div>
+</div>
+
  <style>
 /* ... (Seu CSS está aqui - Não Alterado) ... */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
@@ -401,6 +375,81 @@
 body {
     background-color: #f0f2f5;
 }
+
+
+
+
+
+/* Ajuste o tamanho do container do seletor embutido */
+.container-select-embutido {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid #030347;
+    border-radius: 6px;
+    width: 100%;               /* Garante que o seletor use toda a largura do card */
+    margin-top: 12px;          /* Aumenta o espaço entre o texto e o seletor */
+    overflow: hidden;
+    height: 40px;              /* Define uma altura fixa mais robusta para o seletor */
+}
+
+/*BOTAO PARA VISUALIZAR NOTIFICAÇAO DE SOLICITAÇAO DE AFSTAMENTO POR BANCO DE HORAS*/
+/* Estilo do Alerta de Notificação do Comandante */
+.badge-alerta-cmd {
+    background: #d12727; /* Vermelho institucional SISPM */
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 20px; /* Espaço para não encostar no avatar */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: pulsar-alerta 2s infinite; /* Efeito de pulsação para atenção */
+    box-shadow: 0 0 10px rgba(209, 39, 39, 0.4);
+    z-index: 100;
+}
+
+@keyframes pulsar-alerta {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(209, 39, 39, 0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(209, 39, 39, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(209, 39, 39, 0); }
+}
+
+.select-embutido {
+    flex: 1;
+    background: white;
+    border: 2px solid #030347;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    padding: 0 10px;
+    font-weight: bold;
+    font-size: 12px;
+    color: #030347;
+    cursor: pointer;
+    outline: none;
+}
+
+.btn-acao-pdf {
+    background: #030347;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-acao-pdf:hover {
+    background: #d12727; /* Muda para vermelho no hover para feedback */
+}
+
 
 .main-container {
     display: flex;
@@ -419,97 +468,12 @@ body {
     flex-shrink: 0;
 }
 
-
-/*INICIO DO CSS PARA DESENHAR O BOTAO SETA PRA MANIPULAR MENU RECUAR OU ESTENDER*/
-.collapse-toggle {
-    background: green;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 25px;
-    height: 25px;
-    cursor: pointer;
-    position: absolute;
-    right: -12px;
-    top: 90%;
-    transform: translateY(-50%);
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Estado da Sidebar Recolhida */
-/* Estado do Menu Recuado */
-.sidebar.collapsed {
-    width: 80px; /* Largura padrão para ícones */
-    padding: 20px 10px; /* Reduz o padding lateral */
-}
-
-/* Esconde textos, setas de dropdown e informações do usuário */
-.sidebar.collapsed .nav-item span,
-.sidebar.collapsed .nav-item i.fa-chevron-down,
-.sidebar.collapsed .user-info,
-.sidebar.collapsed .logo-container .logo {
-    display: none !important;
-}
-
-/* Centraliza os ícones no menu recuado */
-.sidebar.collapsed .nav-item {
-    justify-content: center;
-    padding: 12px 0;
-}
-
-.sidebar.collapsed .nav-item i {
-    margin-right: 0; /* Remove a margem que empurrava o texto */
-    font-size: 1.4rem; /* Aumenta levemente para melhor visualização */
-}
-
-/* Ajuste para o conteúdo principal não "vazar" */
-.main-container {
-    display: flex;
-    transition: all 0.3s ease;
-}
-
-/* Garante que a área de conteúdo se ajuste ao novo tamanho da sidebar */
-.content-area {
-    flex-grow: 1;
-    overflow-x: hidden; /* Evita barras de rolagem horizontais indesejadas */
-}
-/*FIM DA DO CSS PARA DESENHAR O BOTAO SETA PRA MANIPULAR MENU RECUAR OU ESTENDER*/
-
 .logo-container {
+    text-align: center;
     position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.collapse-toggle {
-    position: absolute;
-    right: -15px; /* Projeta a seta para fora da barra para facilitar o clique */
-    top: 50%;
-    transform: translateY(-50%);
-    background: #1d11c2;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
-    z-index: 1001;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-
-.sidebar.collapsed .collapse-toggle {
-    right: 50%;
-    transform: translate(50%, -50%); /* Centraliza na logo quando recuado */
-    position: relative;
-    margin-top: 10px;
-}
-
 
 .logo {
     width: 100px;
@@ -1207,16 +1171,18 @@ body {
 
 /* Responsividade */
 @media (max-width: 768px) {
-    .sidebar {
-        position: fixed;
-        left: -250px; /* Esconde totalmente no mobile por padrão */
-        transition: 0.3s;
+    .charts-grid {
+        grid-template-columns: 1fr;
     }
-
-    .sidebar.active {
-        left: 0;
-        width: 250px; /* No mobile, ele sempre abre completo */
-        z-index: 2000;
+    
+    .chart-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .chart-container {
+        height: 200px;
     }
 }
 
@@ -1224,27 +1190,6 @@ body {
 </style>
 
 <script>
-
-//ESSA FUNÇÃO PARA MANIPULAR A SETA DE RECUOU DE MENU DA PAGINA PRINCIPAL
-const sidebar = document.getElementById('sidebar');
-const collapseBtn = document.getElementById('collapse-btn');
-
-collapseBtn.addEventListener('click', () => {
-    sidebar.classList.toggle('collapsed');
-    
-    // Opcional: Salvar a preferência do usuário no localStorage
-    const isCollapsed = sidebar.classList.contains('collapsed');
-    localStorage.setItem('sidebarState', isCollapsed ? 'collapsed' : 'expanded');
-});
-
-// Ao carregar a página, verifica se o usuário prefere o menu recuado
-document.addEventListener('DOMContentLoaded', () => {
-    const savedState = localStorage.getItem('sidebarState');
-    if (savedState === 'collapsed') {
-        sidebar.classList.add('collapsed');
-    }
-});
-
 
     // ========== REGISTRO DO PLUGIN PARA PORCENTAGENS NO DOUGHNUT ========== //
     Chart.register({
@@ -1320,8 +1265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ========== FUNÇÕES DE CARREGAMENTO DE DADOS - MANTIDAS/CORRIGIDAS ========== //
-
-    async function carregarStatusOcorrencias() {
+async function carregarStatusOcorrencias() {
     if (!document.getElementById('ocorrenciasHojeTotal')) return; 
 
     try {
@@ -1639,29 +1583,70 @@ document.addEventListener('DOMContentLoaded', () => {
         carregarDadosPeriodo(period); 
     }
     
-    // FUNÇÃO PARA INICIALIZAR O DASHBOARD
-    function initDashboard() {
-        console.log('Iniciando o Dashboard...');
+  /**
+ * Função para buscar e exibir notificações de pedidos de folga pendentes.
+ * Exclusiva para o nível de acesso Estratégico (Comandante).
+ */
+async function verificarNotificacoesComandante() {
+    const userData = JSON.parse(localStorage.getItem('userData'));
+    const token = localStorage.getItem('jwtToken');
 
-        // 1. Carregar Status e Perfil
-        loadUserProfile();
-        carregarStatusOcorrencias();
-        carregarStatusViaturas();
-        carregarStatusEfetivos();
+    // Valida se o usuário é o Comandante antes de fazer a requisição
+    if (!userData || userData.nivelAcesso !== 'Estrategico') return;
 
-        // 2. Inicializar e carregar gráficos
-        if (typeof Chart !== 'undefined' && document.getElementById('ocorrenciasPeriodChart')) {
-            // Destrói gráficos antigos para evitar duplicação
-            if (periodChart) periodChart.destroy();
-            if (typeChart) typeChart.destroy();
-            if (teamChart) teamChart.destroy();
-            if (monthlyComparisonChart) monthlyComparisonChart.destroy();
+    try {
+        // Busca o total de pedidos com status 'PENDENTE' no banco de dados
+        const res = await fetch('/api/banco-horas/notificacoes-pendentes', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.total > 0) {
+            const profileContainer = document.querySelector('.user-profile-container');
             
-            inicializarGraficos(); 
-            carregarDadosEstatisticos(); 
-            
-            // 3. Configurar eventos dos filtros de PERÍODO
-            const periodFilters = document.getElementById('periodFilters');
+            // Remove qualquer badge anterior para evitar duplicidade visual
+            const alertaExistente = document.getElementById('alerta-notificacao-cmd');
+            if (alertaExistente) alertaExistente.remove();
+
+            // Procure por esta linha no seu principal.html e mude para:
+const alertHtml = `
+    <div id="alerta-notificacao-cmd" class="badge-alerta-cmd" onclick="abrirModalHomologacao()">
+        <i class="fas fa-bell"></i> ${data.total} PEDIDOS DE FOLGA PENDENTES
+    </div>`;
+            profileContainer.insertAdjacentHTML('afterbegin', alertHtml);
+        }
+    } catch (err) {
+        console.error("Erro ao carregar notificações estratégicas:", err);
+    }
+}
+
+/**
+ * Função Principal de Inicialização do Dashboard.
+ * Restaura os gráficos e ativa os alertas do sistema.
+ */
+function initDashboard() {
+    console.log('Iniciando o Dashboard SISPM...');
+
+    // 1. Carregamento de Perfil e Contadores Rápidos
+    loadUserProfile();
+    carregarStatusOcorrencias();
+    carregarStatusViaturas();
+    carregarStatusEfetivos();
+
+    // 2. Renderização dos Gráficos de Estatísticas
+    if (typeof Chart !== 'undefined' && document.getElementById('ocorrenciasPeriodChart')) {
+        // Destrói instâncias antigas para limpar a memória e permitir o redesenho
+        if (periodChart) periodChart.destroy();
+        if (typeChart) typeChart.destroy();
+        if (teamChart) teamChart.destroy();
+        if (monthlyComparisonChart) monthlyComparisonChart.destroy();
+        
+        inicializarGraficos(); 
+        carregarDadosEstatisticos(); 
+        
+        // Reativa os filtros de período (Dia/Semana/Mês/Ano)
+        const periodFilters = document.getElementById('periodFilters');
+        if (periodFilters) {
             periodFilters.querySelectorAll('.filter-btn').forEach(button => {
                 button.removeEventListener('click', periodFilterHandler); 
                 button.addEventListener('click', periodFilterHandler);
@@ -1669,11 +1654,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     
+    // 3. Ativação da Verificação de Notificações para o Comando
+    verificarNotificacoesComandante();
+}
 
 
 
     
-    // FUNÇÃO DE CARREGAMENTO TODAS AS PAGINAS DENTRO DO SPA
+    // FUNÇÃO DE CARREGAMENTO SPA
   async function loadContent(url) {
     const wrapper = document.getElementById('main-content-wrapper');
     
@@ -1683,10 +1671,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
         if (url === '/efetivo' || url === '/efetivo.html') {
         fetchUrl = '/pages/efetivo.html';
-    }
-
-        if (url === '/cadposto' || url === '/cadposto.html') {
-        fetchUrl = '/pages/cadposto.html';
     }
 
      if (url === '/cadUsuario' || url === '/cadUsuario.html') {
@@ -1708,25 +1692,43 @@ document.addEventListener('DOMContentLoaded', () => {
      if (url === '/relatarioMrua' || url === '/relatarioMrua.html') {
         fetchUrl = '/pages/relatarioMrua.html';
     }
-       if (url === '/escala' || url === '/escla.html') {
+
+     if (url === '/escala' || url === '/escala.html') {
         fetchUrl = '/pages/escala.html';
-    }
-       if (url === '/datalista' || url === '/datalista.html') {
-        fetchUrl = '/pages/datalista.html';
-    }
-      if (url === '/afastamentos' || url === '/afastamentos.html') {
-        fetchUrl = '/pages/afastamentos.html';
-    }
-     if (url === '/remenejar' || url === '/remanejar.html') {
-        fetchUrl = '/pages/remanejar.html';
     }
     if (url === '/bancodehoras' || url === '/bancodehoras.html') {
         fetchUrl = '/pages/bancodehoras.html';
     }
-
-     if (url === '/cad_banco_horas' || url === '/cad_banco_horas.html') {
+    if (url === '/afastamento' || url === '/afastamento.html') {
+        fetchUrl = '/pages/afastaemnto.html';
+    }
+    if (url === '/cad_banco_horas' || url === '/cad_banco_horas.html') {
         fetchUrl = '/pages/cad_banco_horas.html';
     }
+    if (url === '/cadposto' || url === '/cadposto.html') {
+        fetchUrl = '/pages/cadposto.html';
+    }
+    if (url === '/painelUsuario' || url === '/painelUsuario.html') {
+        fetchUrl = '/pages/painelUsuario.html';
+    }
+     if (url === '/redefinicao' || url === '/redefinicao.html') {
+        fetchUrl = '/pages/redefinicao.html';
+    }
+    if (url === '/remanejar' || url === '/remanejar.html') {
+        fetchUrl = '/pages/remanejar.html';
+    }
+    if (url === '/area_risco' || url === '/area_risco.html') {
+        fetchUrl = '/pages/area_risco.html';
+    }
+    if (url === '/datalista' || url === '/datalista.html') {
+        fetchUrl = '/pages/datalista.html';
+    }
+      if (url === '/homologacao' || url === '/homologacao.html') {
+        fetchUrl = '/pages/homologacao.html';
+    }
+
+
+
 
 
     try {
@@ -1843,74 +1845,192 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 
+//FUNÇAO PARA GERAR RELATORIO DE ESTATICAS DO DASHBOARD
 
+async function gerarRelatorioEstrategicoPDF() {
+    try {
+        const { jsPDF } = window.jspdf;
+        const token = localStorage.getItem('jwtToken');
+        
+        // 1. Captura o Mês do Select Embutido
+        const selectMes = document.getElementById('filtro-mes-relatorio');
+        const mesValor = selectMes.value; 
+        const mesTexto = selectMes.options[selectMes.selectedIndex].text;
+        const dataAtual = new Date().toLocaleDateString('pt-BR');
+
+        // 2. BUSCA DADOS REAIS DIRETAMENTE DO BANCO (API)
+        // Enviamos o mês selecionado para a rota de estatísticas
+       const response = await fetch(`/api/ocorrencias/estatisticas/relatorio-completo?mes=${mesValor}`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+});
+        
+        const resJson = await response.json();
+        if (!resJson.success) throw new Error("Erro ao buscar dados do banco.");
+
+        const dadosBanco = resJson.dados; // Assume-se que a API retorna totais, naturezas e equipes
+        const doc = new jsPDF('p', 'mm', 'a4');
+
+        // --- CABEÇALHO OFICIAL (Padrão SISPM) ---
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text("PREFEITURA MUNICIPAL DE JUAZEIRO DO NORTE", 105, 15, { align: "center" });
+        doc.setFontSize(10);
+        doc.text("SECRETARIA DE SEGURANÇA PÚBLICA E CIDADANIA - SESP", 105, 21, { align: "center" });
+        doc.line(20, 32, 190, 32);
+
+        // --- TÍTULO COM REFERÊNCIA AO MÊS SELECIONADO ---
+        doc.setFontSize(13);
+        doc.setTextColor(3, 3, 71); 
+        doc.text(`RELATÓRIO ESTRATÉGICO - REFERÊNCIA: ${mesTexto.toUpperCase()}`, 105, 42, { align: "center" }); 
+        doc.setFontSize(8);
+        doc.setTextColor(100);
+        doc.text(`Emissão: ${dataAtual}`, 190, 42, { align: "center" });
+
+        // --- 1. RESUMO GERAL DO MÊS (DADOS DO BANCO) ---
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(0);
+        doc.text("1. RESUMO DE INDICADORES OPERACIONAIS", 20, 55);
+        
+        doc.autoTable({
+            startY: 60,
+            head: [['Indicador', 'Quantidade Total']],
+            body: [
+                ['Total de Ocorrências no Período', dadosBanco.totalOcorrencias],
+                ['Prisões / Flagrantes', dadosBanco.totalPrisoes],
+                ['Apreensões (Armas/Drogas)', dadosBanco.totalApreensoes]
+            ],
+            theme: 'striped',
+            headStyles: { fillColor: [209, 39, 39] }
+        });
+
+        // --- 2. NATUREZAS COM MAIOR INCIDÊNCIA (TODAS DO BANCO) ---
+        const natureY = doc.lastAutoTable.finalY + 12;
+        doc.text("2. NATUREZAS COM MAIOR INCIDÊNCIA", 20, natureY);
+
+        doc.autoTable({
+            startY: natureY + 5,
+            head: [['Natureza da Ocorrência', 'Qtd']],
+            body: dadosBanco.naturezas, // Dados reais vindos do banco
+            theme: 'grid',
+            headStyles: { fillColor: [3, 3, 71] },
+            styles: { fontSize: 8 }
+        });
+
+        // --- RODAPÉ DE ASSINATURAS (Mantido) ---
+        let posYSig = doc.lastAutoTable.finalY + 35;
+        if (posYSig > 260) { doc.addPage(); posYSig = 40; }
+
+        const col1 = 42; const col2 = 105; const col3 = 168;
+        doc.setFontSize(7.5); doc.setFont("helvetica", "bold");
+        doc.text("Gledson Bezerra\nPrefeito Municipal", col1, posYSig, { align: "center" });
+        doc.text("Julio Cezar\nComandante PM", col2, posYSig, { align: "center" });
+        doc.text("Claudio Luz\nSec. Segurança", col3, posYSig, { align: "center" });
+
+        doc.save(`Relatorio_Estrategico_${mesTexto}_2026.pdf`);
+
+    } catch (error) {
+        console.error("Erro:", error);
+        alert("Erro ao extrair dados do banco de dados para o mês selecionado.");
+    }
+}
 
     
-</script>
-=======
-            if (loginForm) {
-                loginForm.addEventListener('submit', async function(event) {
-                    event.preventDefault();
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
+// Função para abrir a modal e carregar os dados
+async function abrirModalHomologacao() {
+    const modal = document.getElementById('modalHomologacaoCmd');
+    if (!modal) return;
+    
+    modal.style.display = 'flex';
+    const listaDiv = document.getElementById('lista-pendente-modal');
+    listaDiv.innerHTML = `
+        <div style="text-align:center; padding:50px;">
+            <i class="fas fa-sync fa-spin fa-2x" style="color:#030347;"></i>
+            <p>Buscando provas de apreensão e justificativas...</p>
+        </div>`;
 
-                    const identificadorInput = document.getElementById('identificador');
-                    const senhaInput = document.getElementById('senha');
-                    const tipoAcessoSelect = document.getElementById('tipoAcesso');
-                    let messageDiv = document.getElementById('message');
-                    let loadingMessageDiv = document.getElementById('loadingMessage');
-
-                    const identificador = identificadorInput.value.trim();
-                    const senha = senhaInput.value.trim();
-                    const tipoAcesso = tipoAcessoSelect.value;
-                    
-                    loadingMessageDiv.style.display = 'block';
-
-                    try {
-                        // ✅ CORREÇÃO: URL corrigida
-                        const response = await fetch(`${BASE_URL}/api/login`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ username: identificador, password: senha, tipoAcesso: tipoAcesso }),
-                        });
-
-                        loadingMessageDiv.style.display = 'none';
-
-                        if (!response.ok) {
-                            const errorData = await response.json().catch(() => ({ message: 'Erro ao processar resposta do servidor.' }));
-                            throw new Error(errorData.message);
-                        }
-
-                        const result = await response.json();
-
-                        if (result.success) {
-                            localStorage.setItem('jwtToken', result.token);
-                            
-                            console.log('Token salvo com sucesso:', localStorage.getItem('jwtToken'));
-
-                            messageDiv.classList.add('success');
-                            messageDiv.textContent = result.message;
-                            messageDiv.style.display = 'block';
-
-                            await new Promise(resolve => setTimeout(resolve, 1000));
-                            
-                            window.location.href = 'https://login-xi-smoky.vercel.app/principal.html';
-                        } else {
-                            messageDiv.classList.add('error');
-                            messageDiv.textContent = result.message || 'Erro desconhecido no login.';
-                            messageDiv.style.display = 'block';
-                        }
-
-                    } catch (error) {
-                        loadingMessageDiv.style.display = 'none';
-                        messageDiv.classList.add('error');
-                        messageDiv.textContent = error.message || 'Erro ao conectar com o servidor. Verifique sua conexão.';
-                        messageDiv.style.display = 'block';
-                    }
-                });
-            } else {
-                console.error("Erro fatal: Formulário de login não encontrado.");
-            }
+    try {
+        const res = await fetch('/api/banco-horas/solicitacoes/lista', {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('jwtToken')}` }
         });
-    </script>
+        const data = await res.json();
+
+        if (data.success && data.lista.length > 0) {
+            let html = '<div style="display:flex; flex-direction:column; gap:20px;">';
+            
+            data.lista.forEach(p => {
+                const dataF = new Date(p.data_pretendida).toLocaleDateString('pt-BR');
+                
+                // LÓGICA DE EXIBIÇÃO DOS PDFs (ARMAS/VEÍCULOS)
+                let areaAnexos = '';
+                if (p.arquivos_anexos && p.arquivos_anexos.trim() !== "") {
+                    const arquivos = p.arquivos_anexos.split(', ');
+                    areaAnexos = `
+                        <div style="margin-top:15px; padding:15px; background:#fff5f5; border:1px solid #d12727; border-radius:10px;">
+                            <strong style="display:block; margin-bottom:10px; color:#d12727; font-size:12px;">
+                                <i class="fas fa-file-pdf"></i> PROVAS DA APREENSÃO VINCULADAS:
+                            </strong>
+                            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                                ${arquivos.map(arq => `
+                                    <a href="/uploads/${arq.trim()}" target="_blank" style="text-decoration:none; text-align:center;">
+                                        <i class="fas fa-file-pdf" style="font-size:35px; color:#d12727;"></i>
+                                        <span style="display:block; font-size:9px; color:#333; font-weight:bold; margin-top:5px;">ABRIR PDF</span>
+                                    </a>`).join('')}
+                            </div>
+                        </div>`;
+                }
+
+                html += `
+                    <div style="background:white; border-left:10px solid #030347; border-radius:12px; padding:25px; box-shadow:0 4px 15px rgba(0,0,0,0.1); border: 1px solid #eee;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div style="flex:1;">
+                                <span style="background:#030347; color:white; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:bold;">
+                                    GCM ${p.nome_guerra} (${p.matricula})
+                                </span>
+                                <h3 style="margin:15px 0 10px 0; color:#030347;">Data do Afastamento: <span style="color:#d12727;">${dataF}</span></h3>
+                                
+                                <div style="background:#f8f9fa; padding:15px; border-radius:8px; margin-bottom:15px; border:1px solid #e9ecef;">
+                                    <strong style="font-size:13px; color:#495057;"><i class="fas fa-align-left"></i> JUSTIFICATIVA DO PEDIDO:</strong>
+                                    <p style="margin:5px 0; font-size:15px; color:#212529; line-height:1.4;">${p.justificativa}</p>
+                                </div>
+
+                                ${areaAnexos}
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:12px; margin-left:25px;">
+                                <button onclick="decidirPedidoModal(${p.id}, 'HOMOLOGADO')" style="background:#27ae60; color:white; border:none; padding:15px; border-radius:8px; cursor:pointer; font-weight:bold; width:150px;">HOMOLOGAR</button>
+                                <button onclick="decidirPedidoModal(${p.id}, 'RECUSADO')" style="background:#d12727; color:white; border:none; padding:15px; border-radius:8px; cursor:pointer; font-weight:bold; width:150px;">RECUSAR</button>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            listaDiv.innerHTML = html + '</div>';
+        } else {
+            listaDiv.innerHTML = '<p style="text-align:center; padding:50px;">Nenhuma solicitação pendente.</p>';
+        }
+    } catch (err) {
+        listaDiv.innerHTML = '<p style="color:red; text-align:center;">Erro ao conectar ao servidor.</p>';
+    }
+}
+
+async function decidirPedidoModal(id, status) {
+    if(!confirm(`Tem certeza que deseja marcar este pedido como ${status}?`)) return;
+    try {
+        const res = await fetch('/api/banco-horas/solicitacoes/decidir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('jwtToken')}` },
+            body: JSON.stringify({ id, status })
+        });
+        const r = await res.json();
+        if(r.success) {
+            alert("Ação realizada com sucesso.");
+            abrirModalHomologacao(); // Recarrega a lista
+            if(window.verificarNotificacoesComandante) verificarNotificacoesComandante(); 
+        }
+    } catch (err) { alert("Erro ao processar decisão."); }
+}
+
+</script>
+
 </body>
 </html>

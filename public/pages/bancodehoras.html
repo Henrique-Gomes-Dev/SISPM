@@ -63,6 +63,11 @@
         </div>
         <div id="corpo-detalhes" style="padding: 20px; overflow-y: auto; flex-grow: 1;">
             </div>
+        <div class="modal-footer" style="padding: 15px; background: #f8f9fa; display: flex; justify-content: center;">
+            <button id="btn-solicitar-folga" onclick="abrirModalSolicitacao()" class="btn-solicitacao" disabled>
+                <i class="fas fa-calendar-check"></i> Solicitar Afastamento (Mín. 24h)
+            </button>
+        </div>
     </div>
 </div>
 
@@ -92,6 +97,26 @@
                 <textarea id="edit-motivo" rows="3" required></textarea>
             </div>
             <button type="submit" class="btn-salvar" style="width: 100%; margin-top: 10px;">Salvar Alterações</button>
+        </form>
+    </div>
+</div>
+
+<div id="modalSolicitarAfastamento" class="modal-sobreposta" style="display: none;">
+    <div class="modal-content" style="max-width: 450px; height: auto;">
+        <div class="modal-header" style="background: #27ae60;">
+            <h3><i class="fas fa-paper-plane"></i> Solicitar Afastamento</h3>
+            <button onclick="fecharModalSolicitacao()" class="close-btn">&times;</button>
+        </div>
+        <form id="form-solicitar-afastamento" style="padding: 20px;">
+            <div class="form-group">
+                <label>Data Pretendida:</label>
+                <input type="date" id="data_folga_solicitada" required style="width:100%; padding:8px; margin-bottom:15px;">
+            </div>
+            <div class="form-group">
+                <label>Justificativa:</label>
+                <textarea id="justificativa_folga" rows="3" required style="width:100%; padding:8px;"></textarea>
+            </div>
+            <button type="submit" class="btn-salvar" style="width:100%; background:#27ae60; margin-top:15px;">ENVIAR AO COMANDANTE</button>
         </form>
     </div>
 </div>
@@ -126,17 +151,45 @@ async function carregarListaBanco(pagina = 1) {
 
 function renderizarPaginacao(total, atual) {
     const container = document.getElementById('pagination-numbers');
-    if (!container) return; // Segurança caso a div suma
+    if (!container) return;
     container.innerHTML = '';
 
-    for (let i = 1; i <= total; i++) {
+    // Define o limite de páginas visíveis
+    const limiteVisivel = 4;
+    
+    // Calcula o início e o fim do bloco de páginas
+    let inicio = Math.max(1, atual - Math.floor(limiteVisivel / 2));
+    let fim = inicio + limiteVisivel - 1;
+
+    if (fim > total) {
+        fim = total;
+        inicio = Math.max(1, fim - limiteVisivel + 1);
+    }
+
+    // Botão SETA ESQUERDA (Voltar)
+    const btnVoltar = document.createElement('button');
+    btnVoltar.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    btnVoltar.className = 'page-btn';
+    btnVoltar.disabled = atual === 1;
+    btnVoltar.onclick = () => carregarListaBanco(atual - 1);
+    container.appendChild(btnVoltar);
+
+    // Renderiza os números (até 4)
+    for (let i = inicio; i <= fim; i++) {
         const btn = document.createElement('button');
         btn.innerText = i;
         btn.className = `page-btn ${i === atual ? 'active' : ''}`;
-        // Ao clicar, chama a lista passando o número da página
-        btn.onclick = () => carregarListaBanco(i); 
+        btn.onclick = () => carregarListaBanco(i);
         container.appendChild(btn);
     }
+
+    // Botão SETA DIREITA (Avançar)
+    const btnAvancar = document.createElement('button');
+    btnAvancar.innerHTML = '<i class="fas fa-chevron-right"></i>';
+    btnAvancar.className = 'page-btn';
+    btnAvancar.disabled = atual === total;
+    btnAvancar.onclick = () => carregarListaBanco(atual + 1);
+    container.appendChild(btnAvancar);
 }
 
     async function excluir(id) {
@@ -220,12 +273,18 @@ function renderizarTabela(lista) {
     });
 }
 
+
 //FUNÇAO PARA ABRIR ANEXO DO USARIO NA TABELA, NO BOTAO DO ICONE DO OLHINHO
 async function visualizar(idUsuario) {
     const modal = document.getElementById('modalDetalhesBanco');
     const corpo = document.getElementById('corpo-detalhes');
+    const btnFolga = document.getElementById('btn-solicitar-folga');
+    
     modal.style.display = "flex";
-    corpo.innerHTML = '<p style="text-align:center;">Buscando registros...</p>';
+    btnFolga.disabled = true; // Reseta o estado inicial
+    btnFolga.style.opacity = "0.5";
+    
+    corpo.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> Buscando registros...</div>';
 
     try {
         const res = await fetch(`/api/banco-horas/detalhes/${idUsuario}`, {
@@ -234,49 +293,41 @@ async function visualizar(idUsuario) {
         const data = await res.json();
 
         if (data.success && data.registros.length > 0) {
-            let html = `
-                <table class="tabela-banco">
-                    <thead>
-                        <tr>
-                            <th>Data</th>
-                            <th>Tipo</th>
-                            <th>Motivo</th>
-                            <th>Horas</th>
-                            <th>Anexo</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+            let somaTotal = 0; // Variável para somar os créditos reais
+            let html = `<table class="tabela-banco">
+                            <thead><tr><th>Data</th><th>Tipo/Apreensão</th><th>Motivo/Obs</th><th>Horas</th><th>Anexo</th></tr></thead>
+                            <tbody>`;
             
-            // Localize dentro da função visualizar(idUsuario) o loop data.registros.forEach
-data.registros.forEach(reg => {
-    const dataFormat = new Date(reg.data_registro).toLocaleDateString('pt-BR');
-    html += `
-        <tr>
-            <td>${dataFormat}</td>
-            <td>${reg.tipo_apreensao}</td>
-            <td>${reg.motivo}</td>
-            <td><strong>+${reg.quantidade_horas}h</strong></td>
-            <td>
-                <div class="acoes-tabela">
-                    <button class="btn-tabela edit" onclick="abrirEdicaoDireta(${reg.id})" title="Editar este registro"><i class="fas fa-edit"></i></button>
-                    
-                    ${reg.arquivo_pdf ? 
-                        `<a href="/uploads/${reg.arquivo_pdf}" target="_blank" class="btn-tabela view"><i class="fas fa-file-pdf"></i></a>` : 
-                        '<span style="color:gray;">Sem PDF</span>'}
-                </div>
-            </td>
-        </tr>`;
-});
+            data.registros.forEach(reg => {
+                somaTotal += parseFloat(reg.quantidade_horas); // Soma cada linha de crédito
+                const dataFormat = new Date(reg.data_registro).toLocaleDateString('pt-BR');
+                html += `<tr>
+                            <td>${dataFormat}</td>
+                            <td><span class="badge-tipo">${reg.tipo_apreensao}</span></td>
+                            <td>${reg.motivo}</td>
+                            <td><strong>+${reg.quantidade_horas}h</strong></td>
+                            <td>${reg.arquivo_pdf ? `<a href="/uploads/${reg.arquivo_pdf}" target="_blank" class="btn-tabela view"><i class="fas fa-file-pdf"></i></a>` : '---'}</td>
+                         </tr>`;
+            });
 
-html += '</tbody></table>';
+            html += '</tbody></table>';
             corpo.innerHTML = html;
+
+            // VALIDAÇÃO: Se o saldo real for >= 24, libera o botão
+            if (somaTotal >= 24) {
+                btnFolga.disabled = false;
+                btnFolga.style.opacity = "1";
+                btnFolga.style.cursor = "pointer";
+                btnFolga.style.backgroundColor = "#27ae60"; 
+            }
         } else {
-            corpo.innerHTML = '<p style="text-align:center;">Nenhum registro detalhado encontrado para este policial.</p>';
+            corpo.innerHTML = '<p style="text-align:center; padding:20px;">Nenhum registro encontrado.</p>';
         }
     } catch (err) {
-        corpo.innerHTML = '<p style="text-align:center; color:red;">Erro ao carregar detalhes.</p>';
+        corpo.innerHTML = '<p style="text-align:center; color:red; padding:20px;">Erro ao conectar.</p>';
     }
 }
+
 
 // Abre a modal e preenche os dados atuais do registro
 async function abrirEdicaoDireta(idRegistro) {
@@ -365,6 +416,127 @@ function fecharModalDetalhes() {
     // Inicialização
     carregarListaBanco();
 
+// Abre a modal de formulário de solicitação
+function abrirModalSolicitacao() {
+    const modal = document.getElementById('modalSolicitarAfastamento');
+    if (modal) {
+        modal.style.display = 'flex';
+    } else {
+        alert("Erro: Estrutura da modal de solicitação não encontrada no HTML.");
+    }
+}
+
+// Fecha a modal de formulário de solicitação
+function fecharModalSolicitacao() {
+    const modal = document.getElementById('modalSolicitarAfastamento');
+    if (modal) modal.style.display = 'none';
+}
+
+// Lógica de envio do formulário de afastamento
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('form-solicitar-afastamento');
+    if (form) {
+        form.onsubmit = async function(e) {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('userData'));
+            const token = localStorage.getItem('jwtToken');
+
+            const dados = {
+                usuario_id: user.id,
+                data_folga: document.getElementById('data_folga_solicitada').value,
+                motivo: document.getElementById('justificativa_folga').value
+            };
+
+            try {
+                const response = await fetch('/api/banco-horas/solicitar-afastamento', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(dados)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert("Solicitação enviada com sucesso!");
+                    fecharModalSolicitacao();
+                    if (typeof fecharModalDetalhes === 'function') fecharModalDetalhes();
+                }
+            } catch (error) {
+                alert("Erro ao conectar com o servidor.");
+            }
+        };
+    }
+});
+
+
+function abrirModalSolicitacao() {
+    const modal = document.getElementById('modalSolicitarAfastamento');
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function fecharModalSolicitacao() {
+    document.getElementById('modalSolicitarAfastamento').style.display = 'none';
+}
+
+// funçao para envio de solicitaçao de afastamento para cmt
+document.getElementById('form-solicitar-afastamento').onsubmit = async function(e) {
+    e.preventDefault();
+    
+    // --- PARTE CRÍTICA: CAPTURA DOS ANEXOS ---
+    let listaArquivos = [];
+    
+    // 1. Buscamos todos os links (<a>) que estão dentro da tabela de histórico
+    // Usamos o seletor que pega qualquer link que termine com .pdf
+    const anexosEncontrados = document.querySelectorAll('#corpo-detalhes a[href$=".pdf"], #corpo-detalhes a[view]');
+    
+    anexosEncontrados.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href) {
+            // Extrai apenas o nome do arquivo (ex: 'apreensao123.pdf')
+            const nomeArquivo = href.split('/').pop();
+            listaArquivos.push(nomeArquivo);
+        }
+    });
+
+    // Remove duplicados e transforma em string
+    const anexosFinal = [...new Set(listaArquivos)].join(', ');
+    
+    // LOG PARA VOCÊ TESTAR: Aperte F12 no navegador e veja se aparece os nomes dos arquivos aqui
+    console.log("Anexos detectados para envio:", anexosFinal);
+
+    const userData = JSON.parse(localStorage.getItem('userData'));
+    const dados = {
+        usuario_id: userData.id,
+        data_folga: document.getElementById('data_folga_solicitada').value,
+        motivo: document.getElementById('justificativa_folga').value,
+        arquivos: anexosFinal // Se estiver vazio, o console.log acima te avisará
+    };
+
+    // --- ENVIO PARA O SERVIDOR ---
+    try {
+        const res = await fetch('/api/banco-horas/solicitar-afastamento', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json', 
+                'Authorization': `Bearer ${localStorage.getItem('jwtToken')}` 
+            },
+            body: JSON.stringify(dados)
+        });
+        
+        const r = await res.json();
+        if (r.success) {
+            alert("✅ Solicitação enviada! Verifique se os anexos apareceram no console (F12).");
+            fecharModalSolicitacao();
+        }
+    } catch (err) {
+        alert("❌ Erro ao enviar.");
+    }
+};
+
 </script>
  <style>
         :root { --primary: #030347; --secondary: #d12727; --bg: #f0f2f5; --accent: #1d11c2; --success: #27ae60; }
@@ -400,6 +572,36 @@ function fecharModalDetalhes() {
 .page-btn:hover:not(.active) {
     background: #eef;
 }
+
+.btn-solicitacao {
+        background: #27ae60;
+        color: white;
+        border: none;
+        padding: 10px 20px; /* Reduzido para não ficar gigante */
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: 0.3s;
+        font-size: 14px;
+        opacity: 0.5;
+        width: auto; /* Garante que ele não estique */
+        max-width: 300px; /* Limite de tamanho */
+    }
+    .btn-solicitacao:not(:disabled) { 
+        opacity: 1; 
+        cursor: pointer; 
+        box-shadow: 0 4px 10px rgba(39, 174, 96, 0.2);
+    }
+    .btn-solicitacao:not(:disabled):hover { 
+        background: #219150; 
+        transform: translateY(-2px); 
+    }
+
+
+
         /* Cabeçalho e Busca */
         .secao-titulo { margin-top: 10px; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
         .secao-titulo h3 { color: var(--primary); margin: 0; }

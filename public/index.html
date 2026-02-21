@@ -1,21 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-<<<<<<< HEAD
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   <title>Login - Polícia Municipal</title>
-=======
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/style.css">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <title>Policia Municipal</title>
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
 </head>
 <body>
-<<<<<<< HEAD
  <!--
 <div class="layout-wrapper">
 
@@ -445,62 +436,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
     
     console.log('Login Form:', loginForm);
-=======
-    <div class="estrelas"></div>
-  
-    <div class="formulario">
-      <img class="logo-pm" src="assets/logo-policia.jpeg" alt="Logo da Polícia Municipal">
-    <h1>Login Policia Municipal</h1>
-    
-        <form id="loginForm">
-            <label class="label" for="nivel">Nivel de Acesso</label>
-            <select id="tipoAcesso" name="tipoAcesso" class="form-select-custom">    
-                <option value="Operacional" selected>Operacional</option>
-                <option value="Tatico">Tatico</option>
-                <option value="Estrategico">Estrategico</option>
-            </select>
 
-            <div class="input">
-                <input type="text" id="identificador" name="nomeGuerra" required>
-                <input type="password" id="senha" name="senha" required>
-            </div>
+    if (loginForm) {
+        loginForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const identificadorInput = document.getElementById('identificador');
+            const senhaInput = document.getElementById('senha');
+            const tipoAcessoSelect = document.getElementById('tipoAcesso');
+            let messageDiv = document.getElementById('message');
+            let loadingMessageDiv = document.getElementById('loadingMessage');
+
+            const identificador = identificadorInput.value.trim();
+            const senha = senhaInput.value.trim();
+            const tipoAcesso = tipoAcessoSelect.value;
             
-            <div class="div1user">
-                <i class='bx bxs-user'></i>
-            </div>
-            <div class="div2cadeado">
-                <i class='bx bxs-lock-alt'></i>
-            </div>
-            
-            <a href="redefinicao.html">Esqueceu sua senha? Clique aqui!</a>
+            loadingMessageDiv.style.display = 'block';
 
-            <div id="bot-voltar">
-                <a href="cadUsuario.html" id="Cadastrar" class="cadastrar">Cadastre-se</a>
-            </div>
-            <button type="submit" id="entra" class="entrar">Entrar</button>
-            <img src="./assets/logo.jpeg" >
-            <img class="pre" src="assets/logo-prefeitura2.jpg" >
-        </form>
-    </div>
-           
-    <div id="message" class="message"></div>
-    <div id="loadingMessage" class="loading-message" style="display: none;">
-        Carregando... Por favor, aguarde.
-    </div>
-    
-    <script>
-        // ✅ CORREÇÃO: URL base única
-        const BASE_URL = 'https://login-production-0c35.up.railway.app';
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const loginForm = document.getElementById('loginForm');
-            
-            console.log('Login Form:', loginForm);
-
-<<<<<<< HEAD
             try {
-                const response = await fetch('/api/auth/login', {
+                const response = await fetch('http://localhost:3001/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ 
@@ -543,7 +497,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         // Operacional e Tático vão para painel limitado
                         console.log('Redirecionando para dashboard do usuário');
-                        window.location.href = 'http://localhost:3001/painelUsuario.html';
+                        window.location.href = 'painelUsuario.html';
                     }
                     
                 } else {
@@ -572,7 +526,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (userData.nivelAcesso === 'Estrategico') {
             window.location.href = 'http://localhost:3001/principal.html';
         } else {
-            window.location.href = 'http://localhost:3001/painelUsuario.html';
+            window.location.href = 'painelUsuario.html';
         }
     }
 });
@@ -611,70 +565,3 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
-=======
-            if (loginForm) {
-                loginForm.addEventListener('submit', async function(event) {
-                    event.preventDefault();
-
-                    const identificadorInput = document.getElementById('identificador');
-                    const senhaInput = document.getElementById('senha');
-                    const tipoAcessoSelect = document.getElementById('tipoAcesso');
-                    let messageDiv = document.getElementById('message');
-                    let loadingMessageDiv = document.getElementById('loadingMessage');
-
-                    const identificador = identificadorInput.value.trim();
-                    const senha = senhaInput.value.trim();
-                    const tipoAcesso = tipoAcessoSelect.value;
-                    
-                    loadingMessageDiv.style.display = 'block';
-
-                    try {
-                        // ✅ CORREÇÃO: URL corrigida
-                        const response = await fetch(`${BASE_URL}/api/login`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ username: identificador, password: senha, tipoAcesso: tipoAcesso }),
-                        });
-
-                        loadingMessageDiv.style.display = 'none';
-
-                        if (!response.ok) {
-                            const errorData = await response.json().catch(() => ({ message: 'Erro ao processar resposta do servidor.' }));
-                            throw new Error(errorData.message);
-                        }
-
-                        const result = await response.json();
-
-                        if (result.success) {
-                            localStorage.setItem('jwtToken', result.token);
-                            
-                            console.log('Token salvo com sucesso:', localStorage.getItem('jwtToken'));
-
-                            messageDiv.classList.add('success');
-                            messageDiv.textContent = result.message;
-                            messageDiv.style.display = 'block';
-
-                            await new Promise(resolve => setTimeout(resolve, 1000));
-                            
-                            window.location.href = 'https://login-xi-smoky.vercel.app/principal.html';
-                        } else {
-                            messageDiv.classList.add('error');
-                            messageDiv.textContent = result.message || 'Erro desconhecido no login.';
-                            messageDiv.style.display = 'block';
-                        }
-
-                    } catch (error) {
-                        loadingMessageDiv.style.display = 'none';
-                        messageDiv.classList.add('error');
-                        messageDiv.textContent = error.message || 'Erro ao conectar com o servidor. Verifique sua conexão.';
-                        messageDiv.style.display = 'block';
-                    }
-                });
-            } else {
-                console.error("Erro fatal: Formulário de login não encontrado.");
-            }
-        });
-    </script>
-</body>
-</html>
->>>>>>> 5f46f95a7d2775ece147b713b66a574355be5f23

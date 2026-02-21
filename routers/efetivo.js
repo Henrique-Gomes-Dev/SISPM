@@ -4,36 +4,14 @@ const db = require('../config/db'); // Importa o pool centralizado
 
 // 1. ROTA: LISTAGEM COMPLETA DO EFETIVO
 // 1. ROTA: LISTAGEM COM PAGINAÇÃO
+// No backend que alimenta os selects
 router.get('/', async (req, res) => {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 5; // Define 5 registros por página
-        const offset = (page - 1) * limit;
-
-        // Busca o total para calcular as páginas
-        const [totalRows] = await db.execute('SELECT COUNT(*) as count FROM usuarios');
-        const totalItems = totalRows[0].count;
-        const totalPages = Math.ceil(totalItems / limit);
-
-        // Busca os dados limitados
-        const [rows] = await db.execute(
-            `SELECT * FROM usuarios 
-             ORDER BY \`status-policia\` DESC, nome_completo ASC 
-             LIMIT ? OFFSET ?`,
-            [limit.toString(), offset.toString()]
-        );
-
-        res.json({ 
-            success: true, 
-            efetivo: rows,
-            pagination: {
-                totalItems,
-                totalPages,
-                currentPage: page
-            }
-        });
+        // Garanta que não haja LIMIT aqui para que todos os guardas apareçam no select
+        const [rows] = await db.execute('SELECT id, nome_guerra, matricula FROM usuarios ORDER BY nome_guerra ASC');
+        res.json({ success: true, efetivo: rows });
     } catch (error) {
-        res.status(500).json({ success: false, message: 'Erro ao buscar efetivo.' });
+        res.status(500).json({ success: false });
     }
 });
 

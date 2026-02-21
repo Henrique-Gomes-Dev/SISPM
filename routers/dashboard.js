@@ -111,7 +111,7 @@ router.get('/ocorrencias/comparativo-mensal', async (req, res) => {
     }
 });
 
-// 5. Status Rápido (Cards do Topo - Hoje vs Ontem)
+// Localize a Rota 5 no seu arquivo dashboard.js
 router.get('/status-hoje', async (req, res) => {
     try {
         const [hojeRows] = await db.execute('SELECT COUNT(*) AS total FROM ocorrencia WHERE DATE(data_hora_ocorrencia) = CURDATE()');
@@ -121,9 +121,14 @@ router.get('/status-hoje', async (req, res) => {
         const totalOntem = ontemRows[0].total || 0;
         let comparacao = totalHoje > totalOntem ? `+${totalHoje - totalOntem} que ontem` : `${totalOntem - totalHoje} a menos que ontem`;
 
-        res.json({ total: totalHoje, comparacao });
+        // ADICIONE 'success: true' para o front-end reconhecer a resposta
+        res.json({ 
+            success: true, 
+            total: totalHoje, 
+            comparacao: comparacao 
+        });
     } catch (error) {
-        res.status(500).json({ total: 0, comparacao: 'Erro ao carregar' });
+        res.status(500).json({ success: false, total: 0, comparacao: 'Erro ao carregar' });
     }
 });
 

@@ -23,111 +23,126 @@
     </form>
 
     <script>
-    // 1. Busca o token de forma segura (Pai ou Local)
-    const token = localStorage.getItem('jwtToken') || window.parent.localStorage.getItem('jwtToken');
-    const params = new URLSearchParams(window.location.search);
-    const guardaId = params.get('guarda') || params.get('id');
-    const postoAtualId = params.get('postoAtual');
+// 1. Captura de parâmetros da URL de forma resiliente
+const params = new URLSearchParams(window.location.search);
+const token = localStorage.getItem('jwtToken') || window.parent.localStorage.getItem('jwtToken');
+const guardaId = params.get('guarda') || params.get('id');
 
-    async function inicializar() {
-        const loader = document.getElementById('loader');
-        const form = document.getElementById('form-remanejar');
-        const select = document.getElementById('select-novo-posto');
-        const nomeDisplay = document.getElementById('nome-guarda');
+// Tenta capturar o ID do posto de todas as formas que o sistema já usou
+const postoAtualId = params.get('id_posto') || params.get('postoAtual') || params.get('id');
 
-        if (!token || !guardaId) {
-            loader.innerHTML = "<b style='color:red'>Erro: Sessão ou ID ausente.</b>";
-            return;
-        }
-
-        try {
-            // Usa o mês atual dinâmico para evitar matriz vazia
-            const mesAtual = new Date().getMonth() + 1;
-            const res = await fetch(`/api/escalas/gerar-matriz?mes=${mesAtual}&ano=2026`, {
-                headers: { 'Authorization': `Bearer ${token}` }
-            });
-            const data = await res.json();
-
-            if (data.success && Array.isArray(data.matriz)) {
-                select.innerHTML = '<option value="">Selecione o destino...</option>';
-                
-                data.matriz.forEach(p => {
-                    // Proteção contra postos sem ID ou corrompidos
-                    if (p && p.id) {
-                        const idPostoStr = p.id.toString();
-                        const idAtualStr = (postoAtualId || "").toString();
-
-                        if (idPostoStr !== idAtualStr) {
-                            const opt = new Option(`${p.nome_posto} (${p.turno_referencia || '24H'})`, p.id);
-                            select.add(opt);
-                        }
-
-                        // Localiza o nome do guarda para o topo da tela
-                        if (p.guardas) {
-                            const g = p.guardas.find(guarda => guarda.id && guarda.id.toString() === guardaId.toString());
-                            if (g) nomeDisplay.textContent = g.nome;
-                        }
-                    }
-                });
-
-                // DESBLOQUEIO DA TELA
-                loader.style.display = 'none';
-                form.style.display = 'block';
-            }
-        } catch (e) { 
-            loader.innerHTML = "Erro de conexão com o servidor.";
-            console.error(e); 
-        }
-    }
-    inicializar();
-
-    // Localize o final do seu arquivo remanejar.html e substitua por este:
-document.getElementById('form-remanejar').onsubmit = async (e) => {
-    e.preventDefault();
-    
+async function inicializar() {
+    const loader = document.getElementById('loader');
+    const form = document.getElementById('form-remanejar');
     const select = document.getElementById('select-novo-posto');
-    const destino = select.value;
+    const nomeDisplay = document.getElementById('nome-guarda');
 
-    if (!destino) {
-        alert("Por favor, selecione um novo posto de destino.");
+    // Validação crítica para evitar erro 'undefined' no banco
+    if (!postoAtualId || postoAtualId === 'undefined') {
+        loader.innerHTML = `
+            <div style="color:#d32f2f; padding:20px; text-align:center;">
+                <i class="fas fa-exclamation-triangle fa-2x"></i><br>
+                <strong>Erro Crítico:</strong> ID do posto de origem não recebido.<br>
+                <small>Por favor, feche esta janela e tente novamente pelo painel.</small>
+            </div>`;
+        return;
+    }
+
+    if (!guardaId || !token) {
+        loader.innerHTML = "<b>Erro: Policial ou Sessão não identificados.</b>";
         return;
     }
 
     try {
-        const res = await fetch('/api/postos/remanejamento-direto', {
+        const mesAtual = new Date().getMonth() + 1;
+        const anoAtual = 2026;
+
+        // Busca a matriz atualizada para preencher o Select de destinos
+        const res = await fetch(`/api/escalas/gerar-matriz?mes=${mesAtual}&ano=${anoAtual}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (data.success && Array.isArray(data.matriz)) {
+            select.innerHTML = '<option value="">Selecione o destino...</option>';
+            
+            data.matriz.forEach(posto => {
+                // Compara IDs tratando como string para evitar erros de tipo
+                const idPostoStr = (posto.id_posto || posto.id).toString();
+                const idAtualStr = postoAtualId.toString();
+
+                // Adiciona ao select apenas postos diferentes do atual
+                if (idPostoStr !== idAtualStr) {
+                    const opt = document.createElement('option');
+                    opt.value = idPostoStr;
+                    opt.textContent = `${posto.nome_posto} (${posto.regime || '24H'})`;
+                    select.appendChild(opt);
+                }
+
+                // Localiza o nome do guarda na matriz para exibir no topo
+                if (posto.guardas) {
+                    const g = posto.guardas.find(guarda => guarda.id.toString() === guardaId.toString());
+                    if (g) {
+                        nomeDisplay.textContent = g.nome_guerra || g.nome;
+                    }
+                }
+            });
+
+            loader.style.display = 'none';
+            form.style.display = 'block';
+        }
+    } catch (e) {
+        loader.innerHTML = "Erro ao conectar com o servidor.";
+        console.error("Falha na inicialização:", e);
+    }
+}
+
+// Executa a carga inicial
+inicializar();
+
+// Processamento do formulário de remanejamento
+// Processamento do formulário de remanejamento
+// Processamento do formulário de remanejamento
+document.getElementById('form-remanejar').onsubmit = async (e) => {
+    e.preventDefault();
+    const novoPostoId = document.getElementById('select-novo-posto').value;
+
+    if (!novoPostoId) {
+        alert("Por favor, selecione um posto de destino.");
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/escalas/remanejamento-direto', {
             method: 'POST',
             headers: { 
                 'Authorization': `Bearer ${token}`,
                 'Content-Type': 'application/json' 
             },
-            // Garante que os dados enviados batam com o que o server.js espera
             body: JSON.stringify({ 
-                guardaId: guardaId.toString(), 
-                postoOrigemId: postoAtualId.toString(), 
-                postoDestinoId: destino.toString() 
+                guardaId: guardaId, 
+                postoOrigemId: postoAtualId, 
+                postoDestinoId: novoPostoId 
             })
         });
 
-        const data = await res.json();
+        // CORREÇÃO: Usar 'res' (a variável que recebeu o fetch) e não 'response'
+        const result = await res.json(); 
 
-        if (res.ok && data.success) { 
-            alert("Remanejamento concluído com sucesso!"); 
-            
-            // Tenta fechar a modal na página pai (datalista.html)
+        if (result.success) {
+            alert("✅ Policial remanejado com sucesso!");
             if (window.parent && window.parent.fecharModal) {
                 window.parent.fecharModal(); 
-            } else {
-                // Fallback caso a função fecharModal não esteja no escopo global
-                document.getElementById('modalAcoes').style.display = "none";
             }
         } else {
-            alert("Erro no servidor: " + (data.message || "Falha ao processar troca."));
+            // Agora ele exibirá a mensagem real de erro do servidor, se houver
+            alert("Erro ao remanejar: " + (result.message || "Erro desconhecido"));
         }
-    } catch (err) { 
-        console.error("Erro na conexão:", err);
-        alert("Erro de conexão. Verifique se o servidor está ativo."); 
+    } catch (err) {
+        console.error("Erro no envio:", err);
+        alert("⚠️ Erro de conexão ao tentar remanejar.");
     }
 };
-    </script>
+</script>
 </body>
 </html>

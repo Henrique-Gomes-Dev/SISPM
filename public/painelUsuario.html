@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/stylePainelusuario.css">
+    <title>Sistema Policia Municipal - SISPM</title>
+</head>
+<body>
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="logo-container">
+                <img src="../assets/logo-transparente.png" alt="Brasão da Guarda Municipal" class="logo">
+                <button id="close-menu-btn" class="menu-toggle-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li><a href="#" class="nav-item active">Dashboard</a></li>
+                    
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Cadastros <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="/cadMoradorRua">Morador Situação de Rua</a>
+                        </div>
+                    </li>
+                    
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Operacional <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="/ocorrencia">Registro de Ocorrências</a>
+                        </div>
+                    </li>
+                    
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Relatórios <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="/relatorioOcorrencia">Relatório de Ocorrências</a>
+                            <a href="http://localhost:3001/relatarioMrua.html">Relatório de Situação de Rua</a>
+                            <a href="http://localhost:3001/relatorioServico.html">Relatório de Serviço</a>
+                            <a href="http://localhost:3001/relatorioRondas.html">Relatório de Rondas</a>
+                            <a href="http://localhost:3001/estatisticas.html">Estatísticas</a>
+                        </div>
+                    </li>
+                 
+
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Escalas <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="http://localhost:3001/escala-normal.html">Escala Normal</a>
+                            <a href="http://localhost:3001/escala-extra.html">Plantões Extra</a>
+                            <a href="http://localhost:3001/banco-horas.html">Banco de Horas</a>
+                            <a href="http://localhost:3001/folga.html">Controle de Folgas</a>
+                        </div>
+                    </li>
+
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Corregedoria <i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="http://localhost:3001/processos.html">Processos Disciplinares</a>
+                            <a href="http://localhost:3001/audiencias.html">Audiências</a>
+                            <a href="http://localhost:3001/ouvidoria.html">Ouvidoria</a>
+                        </div>
+                    </li>
+
+                    <li class="dropdown-item">
+                        <a class="nav-item dropbtn">Departamento Pessoal<i class="fas fa-chevron-down"></i></a>
+                        <div class="dropdown-content">
+                            <a href="https://portaldoservidor.aspec.com.br/230730401">Contra-Cheque</a>
+                            <a href="http://localhost:3001/ferias.html">Férias</a>
+                            <a href="http://localhost:3001/atestados.html">Atestados</a>
+                            <a href="http://localhost:3001/cursos.html">Cursos e Treinamentos</a>
+                            <a href="http://localhost:3001/folga.html">Hora Extra</a>
+                            <a href="http://localhost:3001/folga.html">Adcional Noturno</a>
+                        </div>
+                    </li>
+
+                </ul>
+            </nav>
+            <!--
+            <div class="sidebar-footer">
+                <a href="index.html" class="btn-sair">SAIR DO SISTEMA</a>
+            </div>
+            -->
+        </aside>
+
+        <div class="content-area">
+            <header class="top-bar">
+<style>              
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Montserrat", sans-serif;
+}
+
+body {
+    background-color: #f0f2f5;
+}
+
+
+
+
+
+/* Ajuste o tamanho do container do seletor embutido */
+.container-select-embutido {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border: 1.5px solid #030347;
+    border-radius: 6px;
+    width: 100%;               /* Garante que o seletor use toda a largura do card */
+    margin-top: 12px;          /* Aumenta o espaço entre o texto e o seletor */
+    overflow: hidden;
+    height: 40px;              /* Define uma altura fixa mais robusta para o seletor */
+}
+
+/*BOTAO PARA VISUALIZAR NOTIFICAÇAO DE SOLICITAÇAO DE AFSTAMENTO POR BANCO DE HORAS*/
+/* Estilo do Alerta de Notificação do Comandante */
+.badge-alerta-cmd {
+    background: #d12727; /* Vermelho institucional SISPM */
+    color: white;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-right: 20px; /* Espaço para não encostar no avatar */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    animation: pulsar-alerta 2s infinite; /* Efeito de pulsação para atenção */
+    box-shadow: 0 0 10px rgba(209, 39, 39, 0.4);
+    z-index: 100;
+}
+
+@keyframes pulsar-alerta {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(209, 39, 39, 0.7); }
+    70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(209, 39, 39, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(209, 39, 39, 0); }
+}
+
+.select-embutido {
+    flex: 1;
+    background: white;
+    border: 2px solid #030347;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    padding: 0 10px;
+    font-weight: bold;
+    font-size: 12px;
+    color: #030347;
+    cursor: pointer;
+    outline: none;
+}
+
+.btn-acao-pdf {
+    background: #030347;
+    color: white;
+    border: none;
+    padding: 0 15px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-acao-pdf:hover {
+    background: #d12727; /* Muda para vermelho no hover para feedback */
+}
+
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background-color: #030347;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    transition: width 0.3s ease;
+    flex-shrink: 0;
+}
+
+.logo-container {
+    text-align: center;
+    position: relative;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+    width: 100px;
+    height: auto;
+    
+}
+
+/* Estilos para o perfil do usuário na sidebar */
+.user-profile {
+    display: flex;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 10px;
+}
+
+.user-avatar {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    margin-right: 15px;
+    border: 3px solid #d12727;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #f0f0f0;
+}
+
+.user-info {
+    flex: 1;
+}
+
+.user-name {
+    display: block;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 5px;
+}
+
+.user-role {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.8rem;
+    display: block;
+    margin-bottom: 2px;
+}
+
+.user-matricula {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.7rem;
+    display: block;
+}
+
+.nav-menu ul {
+    list-style: none;
+    padding: 0;
+}
+
+.nav-menu li {
+    margin-bottom: 5px;
+}
+
+.nav-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 15px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.nav-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-content {
+    display: none;
+    background-color: #1a1a5b;
+    border-left: 3px solid #d12727;
+    margin-top: 5px;
+    border-radius: 5px;
+}
+
+.dropdown-content a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 20px;
+    transition: background-color 0.3s;
+}
+
+.dropdown-content a:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-item:hover .dropdown-content {
+    display: block;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    text-align: center;
+    padding-top: 20px;
+}
+
+.btn-sair {
+    width: 100%;
+    padding: 10px;
+    background-color: #d12727;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: block;
+}
+
+.btn-sair:hover {
+    background-color: #fff;
+}
+
+.content-area {
+    flex-grow: 1;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.top-bar h1 {
+    font-size: 1.5rem;
+    color: #030347;
+    flex-grow: 1;
+    text-align: center;
+}
+
+/* Estilos para o perfil mobile no top-bar */
+.user-profile-mobile {
+    display: none;
+    align-items: center;
+    margin-left: auto;
+    margin-right: 15px;
+}
+
+.user-avatar-mobile {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-right: 10px;
+    border: 2px solid #d12727;
+}
+
+.user-avatar-mobile img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-name-mobile {
+    color: #030347;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.status-system {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+}
+
+.status-indicator.online { background: #28a745; }
+.status-indicator.offline { background: #dc3545; }
+
+.dashboard-container { 
+    padding: 20px; 
+}
+
+.welcome-banner {
+    background: linear-gradient(135deg, #030347 0%, #1a1a5b 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.welcome-banner h2 {
+    margin-bottom: 10px;
+    font-size: 1.8rem;
+}
+
+.welcome-banner p {
+    opacity: 0.9;
+}
+
+.stats-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #030347;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-info a{
+    text-decoration: none;
+    
+
+}
+
+.stat-info h3 {
+    color: #555;
+    font-size: 0.9rem;
+    margin-bottom: 5px;
+    
+
+
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #030347;
+    display: block;
+    
+}
+
+.stat-info small {
+    color: #666;
+    
+}
+
+.card-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.card-header i {
+    font-size: 2rem;
+    margin-right: 10px;
+}
+
+.card-primary .card-header i { color: #007bff; }
+.card-emergency .card-header i { color: #dc3545; }
+.card-warning .card-header i { color: #ffc107; }
+.card-info .card-header i { color: #17a2b8; }
+
+.card h4 {
+    color: #030347;
+    margin-top: 5px;
+    font-size: 1.2rem;
+}
+
+.card p {
+    font-size: 1rem;
+    color: #555;
+    margin-bottom: 10px;
+}
+
+.acessar-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #007bff;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.acessar-link:hover {
+    color: #0056b3;
+}
+
+.acessar-link i {
+    margin-left: 8px;
+    transition: margin-left 0.3s;
+}
+
+.acessar-link:hover i {
+    margin-left: 15px;
+}
+
+.quick-actions {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    max-height: 55%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.quick-actions h3 {
+    color: #030347;
+    margin-bottom: 15px;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.action-btn {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.action-btn:hover {
+    background: #030347;
+    color: white;
+    border-color: #030347;
+}
+
+.action-btn i {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.menu-toggle-btn {
+    display: none;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #fff;
+    cursor: pointer;
+}
+
+/* Classes para controle de permissões */
+.admin-only { display: block; }
+.supervisor-only { display: block; }
+.operacional-only { display: block; }
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 0;
+        overflow: hidden;
+        position: fixed;
+        z-index: 10;
+        height: 100vh;
+    }
+
+    .sidebar.active {
+        width: 250px;
+        overflow: auto;
+    }
+
+    .content-area {
+        margin-left: 0;
+    }
+
+    .top-bar {
+        padding: 10px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+    }
+
+    .top-bar h1 {
+        display: none;
+    }
+
+    .menu-toggle-btn {
+        display: block;
+        color: #030347;
+    }
+
+    .top-bar .menu-toggle-btn {
+        color: #030347;
+    }
+
+    .sidebar .menu-toggle-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: #fff;
+    }
+
+    .user-profile-mobile {
+        display: flex;
+    }
+    
+    .user-profile {
+        padding: 10px 0;
+    }
+    
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-container {
+        grid-template-columns: 1fr;
+        padding: 10px;
+    }
+
+    .actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-profile-mobile {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .user-avatar-mobile {
+        margin-right: 0;
+        margin-bottom: 5px;
+    }
+}
+
+
+    /* User Profile Styles css*/
+.user-profile-container {
+    margin-left: auto;
+
+   
+}
+
+.user-profile-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.user-profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    color: #333;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 20px;
+    transition: background-color 0.3s;
+}
+
+.user-profile-btn:hover {
+    background-color: #f5f5f5;
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #007bff;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.user-profile-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    min-width: 200px;
+    display: none;
+    z-index: 1000;
+}
+
+.user-profile-dropdown:hover .user-profile-menu {
+    display: block;
+}
+
+.user-info {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    background: #f8f9fa;
+}
+
+.user-info strong {
+    display: block;
+    font-size: 14px;
+}
+
+.user-info span {
+    font-size: 12px;
+    color: #666;
+}
+
+.user-info small {
+    font-size: 11px;
+    color: #888;
+}
+
+.user-profile-actions {
+    padding: 10px 0;
+}
+
+.profile-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    color: #333;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+.profile-link:hover {
+    background-color: #f5f5f5;
+}
+
+.profile-link i {
+    width: 16px;
+    text-align: center;
+}
+
+.logout-btn {
+    color: #dc3545;
+}
+
+.logout-btn:hover {
+    background-color: #ffe6e6;
+    
+}
+
+/* Estilos para a seção de gráficos */
+.charts-section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin: 20px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.section-title {
+    color: #030347;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #f0f2f5;
+    padding-bottom: 10px;
+}
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 20px;
+}
+
+.chart-card {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    border: 1px solid #e9ecef;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.chart-header h4 {
+    color: #030347;
+    font-size: 1rem;
+    margin: 0;
+}
+
+.chart-filters {
+    display: flex;
+    gap: 5px;
+}
+
+.filter-btn {
+    padding: 4px 8px;
+    border: 1px solid #030347;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: #030347;
+    transition: all 0.3s;
+}
+
+.filter-btn.active,
+.filter-btn:hover {
+    background-color: #030347;
+    color: white;
+}
+
+.chart-container {
+    position: relative;
+    display: block;
+    height: 250px;
+    width: 100%;
+    margin: auto;
+    
+}
+
+/* CORREÇÃO DO PROBLEMA DO GRÁFICO DE PIZZA SUMINDO: */
+.chart-container canvas {
+    display: block; 
+    width: 100% !important;
+    height: 100% !important;
+}
+
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .chart-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .chart-container {
+        height: 200px;
+    }
+}
+
+
+</style>
+
+
+                <button id="open-menu-btn" class="menu-toggle-btn"><i class="fas fa-bars"></i></button>
+                <div class="header-info">
+                    <h1>Sistema Integrado da Policia Municipal - SISPM</h1>
+                    <div class="status-system">
+                        <span class="status-indicator online"></span>
+                        <small>Sistema Online</small>
+                    </div>
+                </div>
+                  <div class="user-profile-container">
+    <div class="user-profile-dropdown">
+        <button class="user-profile-btn">
+            <div class="user-avatar">
+                <img src="assets/default-avatar.png" alt="Avatar" id="userAvatar">
+            </div>
+            <span id="userName">Carregando...</span>
+            <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="user-profile-menu">
+            <div class="user-info">
+                <strong id="menuUserName"></strong>
+                <span id="menuUserRole"></span>
+                <small id="menuUserMatricula"></small>
+            </div>
+            <div class="user-profile-actions">
+                <a href="#" class="profile-link"><i class="fas fa-user"></i> Meu Perfil</a>
+                <a href="#" class="profile-link"><i class="fas fa-cog"></i> Configurações</a>
+                <hr>
+                <a href="#" class="profile-link logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+            </header>
+            
+            <div class="dashboard-container">
+                <div class="welcome-banner">
+                    <h2>Bem-vindo, Policia Municipal!</h2>
+                    <p>Sistema integrado de gestão Estrategico - Versão 1.0</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Ocorrências Hoje</h3>
+                            <span class="stat-number">12</span>
+                            <small>+2 em relação a ontem</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Viaturas Ativas</h3>
+                            <span class="stat-number">8</span>
+                            <small>3 em patrulha</small>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3>Guardas em Serviço</h3>
+                            <span class="stat-number">24</span>
+                            <small>6 por turno</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-container">
+                    <div class="card card-primary">
+                        <div class="card-header">
+                            <i class="fas fa-search"></i>
+                            <h4>Consultar Ocorrências</h4>
+                        </div>
+                        <p>Busque e visualize relatórios detalhados de ocorrências registradas</p>
+                        <a href="http://localhost:3001/relatorioOcorrencia.html" class="acessar-link">
+                            <span>Acessar</span> <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="card card-emergency">
+                        <div class="card-header">
+                            <i class="fas fa-plus-circle"></i>
+                            <h4>Nova Ocorrência</h4>
+                        </div>
+                        <p>Registre uma nova ocorrência ou atendimento realizado</p>
+                        <a href="/pages/ocorrencia.html" class="acessar-link">
+                            <span>Registrar</span> <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="card card-warning">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar"></i>
+                            <h4>Novo Cadastro</h4>
+                        </div>
+                        <p>Crie seu Cadastro de morador em situação de rua</p>
+                        <a href="http://localhost:3001/rondas.html" class="acessar-link">
+                            <span>Registrar</span> <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="card card-info">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar"></i>
+                            <h4>Consultar Relatorio</h4>
+                        </div>
+                        <p>Acesse relatórios morador em situação de rua</p>
+                        <a href="http://localhost:3001/estatisticas.html" class="acessar-link">
+                            <span>Analisar</span> <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Ações Rápidas</h3>
+                    <div class="actions-grid">
+                        <button class="action-btn">
+                            <i class="fas fa-ambulance"></i>
+                            <span>Chamar Suporte</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>Minha Localização</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-phone-alt"></i>
+                            <span>Contatos de Emergência</span>
+                        </button>
+                        <button class="action-btn">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>Gerar Relatório</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <script>
+    // Menu dropdown functionality
+    document.querySelectorAll('.dropdown-item').forEach(item => {
+        item.addEventListener('click', event => {
+            // Close other open dropdowns
+            document.querySelectorAll('.dropdown-content').forEach(dropdown => {
+                if (dropdown !== item.querySelector('.dropdown-content')) {
+                    dropdown.style.display = 'none';
+                }
+            });
+            
+            const dropdownContent = item.querySelector('.dropdown-content');
+            if (dropdownContent) {
+                dropdownContent.style.display = dropdownContent.style.display === 'block' ? 'none' : 'block';
+            }
+        });
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.dropdown-item')) {
+            document.querySelectorAll('.dropdown-content').forEach(dropdown => {
+                dropdown.style.display = 'none';
+            });
+        }
+    });
+
+    // Mobile menu functionality
+    document.getElementById('open-menu-btn').addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.add('active');
+    });
+
+    document.getElementById('close-menu-btn').addEventListener('click', () => {
+        document.querySelector('.sidebar').classList.remove('active');
+    });
+
+    // Active menu item
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // ========== FUNÇÕES DE PERFIL DO USUÁRIO ========== //
+
+    // Gerenciamento de perfil do usuário
+    async function loadUserProfile() {
+        const auth = {
+            token: localStorage.getItem('jwtToken'),
+            user: JSON.parse(localStorage.getItem('userData') || 'null')
+        };
+
+        if (!auth.token || !auth.user) {
+            window.location.href = '/index.html';
+            return;
+        }
+
+        try {
+            // Atualiza dados do usuário
+            document.getElementById('userName').textContent = auth.user.nomeGuerra || auth.user.nomeCompleto;
+            document.getElementById('menuUserName').textContent = auth.user.nomeCompleto;
+            
+            // Define o texto do nível de acesso
+            let nivelAcessoText = '';
+            switch(auth.user.nivelAcesso) {
+                case 'Estrategico':
+                    nivelAcessoText = '👑 Administrador Global';
+                    break;
+                case 'Tatico':
+                    nivelAcessoText = '⚡ Nível Tático';
+                    break;
+                case 'Operacional':
+                    nivelAcessoText = '🛡️ Nível Operacional';
+                    break;
+                default:
+                    nivelAcessoText = auth.user.nivelAcesso;
+            }
+            
+            document.getElementById('menuUserRole').textContent = nivelAcessoText;
+            document.getElementById('menuUserMatricula').textContent = auth.user.matricula;
+
+        } catch (error) {
+            console.error('Erro ao carregar perfil:', error);
+        }
+    }
+
+    // Logout
+    document.getElementById('logoutBtn')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('jwtToken');
+        localStorage.removeItem('userData');
+        window.location.href = '/index.html';
+    });
+
+    // ========== FUNÇÕES PRINCIPAIS DE CARREGAMENTO ========== //
+
+    // CARREGAR TODOS OS DADOS QUANDO A PÁGINA CARREGAR
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Página carregada - iniciando carregamento de dados...');
+        
+        // Verificar se é admin global (Estrategico), se for, redirecionar
+        const userData = JSON.parse(localStorage.getItem('userData') || 'null');
+        if (userData && userData.nivelAcesso === 'Estrategico') {
+            window.location.href = '/principal.html';
+            return;
+        }
+        
+        loadUserProfile();
+    });
+
+       
+    // FUNÇÃO DE CARREGAMENTO SPA
+  async function loadContent(url) {
+    const wrapper = document.getElementById('main-content-wrapper');
+    
+    let fetchUrl = url;
+    if (url === '/ocorrencia' || url === '/ocorrencia.html') {
+        fetchUrl = '/pages/ocorrencia.html';
+    }
+        if (url === '/efetivo' || url === '/efetivo.html') {
+        fetchUrl = '/pages/efetivo.html';
+    }
+
+     if (url === '/cadUsuario' || url === '/cadUsuario.html') {
+        fetchUrl = '/pages/cadUsuario.html';
+    }
+
+    if (url === '/cadMoradorRua' || url === '/cadMoradorRua.html') {
+        fetchUrl = '/pages/cadMoradorRua.html';
+    }
+    if (url === '/cadastro_viatura' || url === '/cadastro_viatura.html') {
+        fetchUrl = '/pages/cadastro_viatura.html';
+    }
+     if (url === '/viaturas' || url === '/viaturas.html') {
+        fetchUrl = '/pages/viaturas.html';
+    }
+     if (url === '/relatorioOcorrencia' || url === '/relatorioOcorrencia.html') {
+        fetchUrl = '/pages/relatorioOcorrencia.html';
+    }
+     if (url === '/relatarioMrua' || url === '/relatarioMrua.html') {
+        fetchUrl = '/pages/relatarioMrua.html';
+    }
+
+     if (url === '/escala' || url === '/escala.html') {
+        fetchUrl = '/pages/escala.html';
+    }
+    if (url === '/bancodehoras' || url === '/bancodehoras.html') {
+        fetchUrl = '/pages/bancodehoras.html';
+    }
+    if (url === '/afastamento' || url === '/afastamento.html') {
+        fetchUrl = '/pages/afastaemnto.html';
+    }
+    if (url === '/cad_banco_horas' || url === '/cad_banco_horas.html') {
+        fetchUrl = '/pages/cad_banco_horas.html';
+    }
+    if (url === '/cadposto' || url === '/cadposto.html') {
+        fetchUrl = '/pages/cadposto.html';
+
+    }
+     if (url === '/redefinicao' || url === '/redefinicao.html') {
+        fetchUrl = '/pages/redefinicao.html';
+    }
+    if (url === '/remanejar' || url === '/remanejar.html') {
+        fetchUrl = '/pages/remanejar.html';
+    }
+    if (url === '/area_risco' || url === '/area_risco.html') {
+        fetchUrl = '/pages/area_risco.html';
+    }
+    if (url === '/datalista' || url === '/datalista.html') {
+        fetchUrl = '/pages/datalista.html';
+    }
+      if (url === '/homologacao' || url === '/homologacao.html') {
+        fetchUrl = '/pages/homologacao.html';
+    }
+
+
+
+
+
+    try {
+        const response = await fetch(fetchUrl);
+        const html = await response.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        
+        // --- CORREÇÃO AQUI ---
+        // Em vez de doc.body.innerHTML, buscamos apenas o conteúdo específico
+        const newContent = doc.getElementById('main-content-wrapper');
+        
+        if (newContent) {
+            wrapper.innerHTML = newContent.innerHTML;
+        } else {
+            // Caso a página destino não tenha o wrapper (ex: uma página simples),
+            // pegamos o body, mas isso é um fallback.
+            wrapper.innerHTML = doc.body.innerHTML;
+        }
+        // ---------------------
+
+        // Re-executa os scripts
+        doc.querySelectorAll('script').forEach(oldScript => {
+            const newScript = document.createElement("script");
+            newScript.text = oldScript.text;
+            document.head.appendChild(newScript).parentNode.removeChild(newScript);
+        });
+
+        if (url === '/painelUsuario.html' || url === '/') {
+            initDashboard(); 
+        } else if (url.includes('ocorrencia')) {
+            if (typeof initOcorrenciaForm === 'function') initOcorrenciaForm();
+        }
+
+        window.history.pushState(null, '', url);
+
+    } catch (e) {
+        console.error(e);
+        wrapper.innerHTML = '<h2>Erro ao carregar página</h2>';
+    }
+}
+
+
+</script>
+</body>
+</html>

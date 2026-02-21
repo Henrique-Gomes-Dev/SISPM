@@ -1,0 +1,96 @@
+<div id="main-content-wrapper">
+    <div class="container-homologacao" style="padding: 20px; background: white; border-radius: 12px;">
+        <h3 style="color: #030347; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px;">
+            <i class="fas fa-gavel"></i> Homologação de Afastamentos (Banco de Horas)
+        </h3>
+        
+        <div id="lista-pendente" style="margin-top: 20px;">
+            </div>
+    </div>
+</div>
+
+<script>
+   /**
+ * Busca e renderiza a lista de pedidos de afastamento pendentes.
+ * Inclui a lógica para exibir os anexos (PDFs) vinculados à solicitação.
+ */
+async function carregarSolicitacoes() {
+    const listaDiv = document.getElementById('lista-pendente');
+    listaDiv.innerHTML = '<div style="text-align:center; padding:20px;"><i class="fas fa-spinner fa-spin"></i> Carregando...</div>';
+
+    try {
+        const res = await fetch('/api/banco-horas/solicitacoes/lista', {
+            headers: { 'Authorization': `Bearer ${localStorage.getItem('jwtToken')}` }
+        });
+        const data = await res.json();
+
+        if (data.success && data.lista.length > 0) {
+            let html = '<div class="grid-homologacao" style="display:flex; flex-direction:column; gap:20px;">';
+            
+            data.lista.forEach(p => {
+                const dataF = new Date(p.data_pretendida).toLocaleDateString('pt-BR');
+                
+                // Formatação dos anexos em linha separada
+                let anexosHtml = '';
+                if (p.arquivos_anexos) {
+                    const arquivos = p.arquivos_anexos.split(', ');
+                    anexosHtml = `
+                        <div style="margin-top:10px; padding:10px; background:#f9f9f9; border-radius:5px; border-left:4px solid #d12727;">
+                            <small style="display:block; margin-bottom:5px; font-weight:bold; color:#666;">Documentação Comprobatória:</small>
+                            ${arquivos.map(arq => `
+                                <a href="/uploads/${arq}" target="_blank" style="color:#d12727; font-size:22px; margin-right:15px;">
+                                    <i class="fas fa-file-pdf"></i>
+                                </a>`).join('')}
+                        </div>`;
+                }
+
+                html += `
+                    <div class="card-homologacao" style="background:white; border:1px solid #ddd; border-radius:10px; padding:20px; box-shadow:0 2px 5px rgba(0,0,0,0.05); display:flex; justify-content:space-between; align-items:center;">
+                        <div style="flex:1;">
+                            <div style="margin-bottom:10px;">
+                                <span style="background:#030347; color:white; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold;">MATRÍCULA: ${p.matricula}</span>
+                                <small style="margin-left:10px; color:#888;">Solicitado em: ${new Date(p.data_pedido).toLocaleDateString('pt-BR')}</small>
+                            </div>
+                            <strong style="font-size:18px; color:#030347;">GCM ${p.nome_guerra}</strong><br>
+                            <span style="color:#d12727; font-weight:bold;"><i class="fas fa-calendar-day"></i> Data Pretendida: ${dataF}</span>
+                            <p style="margin:10px 0; color:#444; font-size:14px;"><strong>Justificativa:</strong> ${p.justificativa}</p>
+                            ${anexosHtml}
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-left:20px;">
+                            <button onclick="decidirPedido(${p.id}, 'HOMOLOGADO')" style="background:#27ae60; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; width:130px;"><i class="fas fa-check"></i> HOMOLOGAR</button>
+                            <button onclick="decidirPedido(${p.id}, 'RECUSADO')" style="background:#d12727; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold; width:130px;"><i class="fas fa-times"></i> RECUSAR</button>
+                        </div>
+                    </div>`;
+            });
+            listaDiv.innerHTML = html + '</div>';
+        } else {
+            listaDiv.innerHTML = '<p style="text-align:center; padding:40px; color:#888;">Nenhuma solicitação pendente.</p>';
+        }
+    } catch (err) { 
+        listaDiv.innerHTML = '<div style="color:red; text-align:center; padding:20px;">Erro crítico ao carregar as solicitações. Verifique a conexão com a API.</div>'; 
+    }
+}
+
+    async function decidirPedido(id, status) {
+        if (!confirm(`Confirmar decisão de ${status}?`)) return;
+        try {
+            const res = await fetch('/api/banco-horas/solicitacoes/decidir', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('jwtToken')}` 
+                },
+                body: JSON.stringify({ id, status })
+            });
+            const r = await res.json();
+            if (r.success) {
+                alert(r.message);
+                carregarSolicitacoes(); // Atualiza a lista
+                // Se você quiser que o badge do Dashboard também atualize:
+                if (window.verificarNotificacoesComandante) verificarNotificacoesComandante();
+            }
+        } catch (err) { alert("Erro ao processar."); }
+    }
+
+    carregarSolicitacoes();
+</script>

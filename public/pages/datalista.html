@@ -84,15 +84,18 @@
     };
 
     // FUNÇÃO PARA RENDERIZAR APENAS OS 6 POSTOS DA PÁGINA ATUAL
-    function renderizarPagina() {
+  // FUNÇÃO PARA RENDERIZAR OS POSTOS COM ALERTA DE AFASTAMENTO
+function renderizarPagina() {
     const container = document.getElementById('painel-postos');
-    if (!container) return; // Proteção contra erro de elemento nulo
+    if (!container) return;
     
     container.innerHTML = '';
 
-    // Cálculo do fatiamento para paginação (6 postos por vez)
+    // Define o fatiamento da paginação
     const inicio = (paginaAtual - 1) * postosPorPagina;
     const fim = inicio + postosPorPagina;
+    
+    // CORREÇÃO: Define a variável corretamente antes de usar
     const postosParaExibir = dadosCompletos.slice(inicio, fim);
 
     if (postosParaExibir.length === 0) {
@@ -104,58 +107,64 @@
         const card = document.createElement('div');
         card.className = 'card-posto';
         
-        let guardasHtml = '';
+        // LÓGICA DE ALERTA: Verifica se algum guarda do posto está afastado HOJE
+        const temAfastadoHoje = posto.guardas && posto.guardas.some(g => g.afastado_hoje);
         
+        let alertaHtml = '';
+        if (temAfastadoHoje) {
+            alertaHtml = `
+                <div class="alerta-reposicao" style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #ffeeba; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: bold;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>ALERTA: Policial Afastado. Reposição Necessária!</span>
+                </div>`;
+        }
+
+        let guardasHtml = '';
         if (posto.guardas && posto.guardas.length > 0) {
-            posto.guardas.forEach(g => {
-                guardasHtml += `
-                    <div class="guarda-item">
-                        <div class="guarda-info">
-                            <i class="fas fa-user-shield"></i>
-                            <span>${g.nome}</span>
-                        </div>
-                        <div class="guarda-acoes">
-                            <button onclick="window.abrirAcao('/pages/perfil.html?id=${g.id}', 'Perfil')">
-                            <i class="fas fa-id-badge"></i>
-                            </button>
-                            <button onclick="window.abrirAcao('/pages/remanejar.html?guarda=${g.id}&postoAtual=${posto.id}', 'Remanejar')">
-                            <i class="fas fa-retweet"></i>
-                            </button>
-                            <button class="btn-delete" onclick="window.excluirGuardaPosto('${g.id}', '${posto.id}')">
-                            <i class="fas fa-user-minus"></i>
-                            </button>
-                            <button onclick="window.abrirAcao('/pages/afastamentos.html?id=${g.id}', 'Gestão de Afastamento')" title="Afastamento">
-                                <i class="fas fa-calendar-times"></i>
-                            </button>
-                        </div>
-                    </div>`;
+           // Dentro da sua função renderizarPagina() no datalista.html
+posto.guardas.forEach(g => {
+    // Define se o guarda está afastado para aplicar estilos visuais
+    const classeAfastado = g.afastado_hoje ? 'style="border-left: 5px solid #d12727; background: #fff5f5;"' : '';
+    const tagAfastado = g.afastado_hoje ? `<b style="color: #d12727; margin-left: 5px;">(AFASTADO)</b>` : '';
+
+    guardasHtml += `
+        <div class="guarda-item" ${classeAfastado}>
+            <div class="guarda-info">
+                <i class="fas fa-user-shield"></i>
+                <span>${g.nome_guerra} ${tagAfastado}</span>
+            </div>
+            <div class="guarda-acoes">
+                <button onclick="window.abrirAcao('/pages/perfil.html?id=${g.id}', 'Perfil')" title="Ver Perfil">
+                    <i class="fas fa-id-badge"></i>
+                </button>
+                
+                <button onclick="window.abrirAcao('/pages/remanejar.html?guarda=${g.id}&postoAtual=${posto.id}', 'Remanejar')" title="Remanejar">
+                    <i class="fas fa-retweet"></i>
+                </button>
+                
+                <button class="btn-delete" onclick="window.excluirGuardaPosto('${g.id}', '${posto.id}')" title="Excluir">
+                    <i class="fas fa-user-minus"></i>
+                </button>
+            </div>
+        </div>`;
+
             });
         } else {
             guardasHtml = '<p class="vago">Nenhum policial vinculado</p>';
         }
 
-       // Localize este trecho dentro de postosParaExibir.forEach no seu datalista.html
-card.innerHTML = `
-    <div class="posto-titulo">
-        <span>${posto.nome_posto}</span>
-        <span class="badge-turno">${posto.turno_referencia || '24H'}</span>
-    </div>
-    
-    <div class="posto-responsavel">
-        <div class="resp-item">
-            <i class="fas fa-user-tie"></i> 
-            <strong>Responsável:</strong> ${posto.nome_responsavel || 'Não informado'}
-        </div>
-        <div class="resp-item">
-            <i class="fas fa-phone-alt"></i> 
-            <strong>Contato:</strong> ${posto.contato_responsavel || 'Não informado'}
-        </div>
-    </div>
-
-    <div class="lista-guardas">
-        ${guardasHtml}
-    </div>
-`;
+        card.innerHTML = `
+            ${alertaHtml}
+            <div class="posto-titulo">
+                <span>${posto.nome_posto}</span>
+                <span class="badge-turno">${posto.regime || '24H'}</span>
+            </div>
+            <div class="posto-responsavel">
+                <div class="resp-item"><i class="fas fa-user-tie"></i> <strong>Responsável:</strong> ${posto.nome_responsavel || 'Não informado'}</div>
+                <div class="resp-item"><i class="fas fa-phone-alt"></i> <strong>Contato:</strong> ${posto.contato_responsavel || 'Não informado'}</div>
+            </div>
+            <div class="lista-guardas">${guardasHtml}</div>
+        `;
         container.appendChild(card);
     });
 }

@@ -5,7 +5,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db'); // Importa o pool que criamos acima
 require('dotenv').config();
 
-const JWT_SECRET = process.env.JWT_SECRET || 'sua_chave_secreta';
+const JWT_SECRET = process.env.JWT_SECRET || 'sua_chave_secreta_segura';
 
 // ROTA: LOGIN
 router.post('/login', async (req, res) => {

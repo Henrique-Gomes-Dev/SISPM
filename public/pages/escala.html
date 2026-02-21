@@ -16,9 +16,9 @@
                 <h2><i class="fas fa-calendar-alt"></i> Gestão de Escala Mensal</h2>
                 <p id="subtitulo-escala">Visualização detalhada do policiamento municipal</p>
             </div>
-            <button onclick="exportarEscalaPDF()" class="print-btn">
-                <i class="fas fa-file-pdf"></i> Exportar PDF
-            </button>
+            <button onclick="gerarRelatorioEscalaPDF()" class="print-btn">
+    <i class="fas fa-file-pdf"></i> Gerar Relatório Escala
+</button>
         </header>
 
         <div class="controls-card">
@@ -219,48 +219,50 @@ async function carregarGradeEscala() {
     }
 }
 
+
 function filtrarPorTurno(novoTurno) {
     turnoFiltroGlobal = novoTurno;
     
-    // FILTRAGEM REAL: Remove os postos que não pertencem ao turno selecionado
+    // FILTRAGEM: Usa o campo 'regime' retornado pelo escalas.js
     let dadosParaExibir = dadosMatrizOriginal;
     
     if (novoTurno !== 'TODOS') {
         dadosParaExibir = dadosMatrizOriginal.filter(posto => {
-            // Compara o turno do banco com o turno clicado na legenda
-            return posto.turno_referencia === novoTurno;
+            // Ajustado de 'turno_referencia' para 'regime' para bater com o backend
+            return posto.regime === novoTurno;
         });
     }
 
-    // Renderiza a tabela com os dados filtrados (ou vazia se não houver correspondência)
+    // Se o filtro não encontrar nada, avisa o usuário
+    if (dadosParaExibir.length === 0) {
+        document.getElementById('container-grade').innerHTML = 
+            `<p style="text-align:center; padding:40px; color:#666;">
+                Nenhum posto registrado com o regime ${novoTurno} neste mês.
+             </p>`;
+        return;
+    }
+
     renderizarTabela(dadosParaExibir);
     
-    // Feedback visual na legenda
+    // Feedback visual na legenda (destaque opcional)
     document.querySelectorAll('.legend-item').forEach(item => {
-        item.style.border = '1px solid transparent';
-        item.style.backgroundColor = 'transparent';
+        item.style.opacity = '0.5';
     });
     
-    // Tenta encontrar o item clicado para destacar
-    const legendaItens = document.querySelectorAll('.legend-item');
-    legendaItens.forEach(item => {
-        if(item.innerText.includes(novoTurno)) {
-            item.style.border = '2px solid #d12727';
-            item.style.borderRadius = '8px';
-            item.style.backgroundColor = '#f9f9f9';
-        }
-    });
+    const itemAtivo = Array.from(document.querySelectorAll('.legend-item'))
+        .find(el => el.innerText.includes(novoTurno) || (novoTurno === 'TODOS' && el.innerText.includes('MOSTRAR')));
+    
+    if (itemAtivo) itemAtivo.style.opacity = '1';
 }
-
 
 function renderizarTabela(matriz) {
     const container = document.getElementById('container-grade');
     const mes = parseInt(document.getElementById('mes-selecao').value);
-    const anoAtual = 2026; 
+    const anoAtual = 2026; // Conforme o contexto do seu sistema
     const diasNoMes = new Date(anoAtual, mes, 0).getDate();
 
     if (matriz.length === 0) {
-        container.innerHTML = `<p style="text-align:center; padding:40px; color:#666;">Não há postos registrados.</p>`;
+        container.innerHTML = `<p style="text-align:center; padding:40px; color:#666;">Não há postos registrados para este filtro.</p>`;
         return;
     }
 
@@ -271,22 +273,21 @@ function renderizarTabela(matriz) {
                 <th class="col-policial">POLICIAIS</th>
                 <th class="col-afastamento">AFAST.</th>`;
     
-    for(let i=1; i<=diasNoMes; i++) {
-        html += `<th>${i < 10 ? '0'+i : i}</th>`;
+    // Cabeçalho dos dias
+    for(let d = 1; d <= diasNoMes; d++) {
+        html += `<th>${d < 10 ? '0' + d : d}</th>`;
     }
     html += `</tr></thead><tbody>`;
 
     matriz.forEach(posto => {
-        // Usa g.nome_guerra que vem do seu novo backend
+        // Nomes dos Policiais
         const nomesHtml = posto.guardas.map(g => `<div class="nome-policial-item">${g.nome_guerra}</div>`).join('');
         
-        // Coluna fixa de siglas (Primeiro afastamento encontrado)
+        // COLUNA FIXA: Exibe a sigla enviada pelo backend (sigla_atual)
         const siglasFixasHtml = posto.guardas.map(g => {
-            let sigla = "---";
-            if (g.afastamentos && g.afastamentos.length > 0) {
-                sigla = g.afastamentos[0].sigla || "AFA"; 
-            }
-            return `<div class="nome-policial-item" style="font-weight:bold; color:#d32f2f;">${sigla}</div>`;
+            const sigla = g.sigla_atual || "---"; 
+            const corSigla = sigla !== "---" ? "#d32f2f" : "#bbb"; // Vermelho se houver afastamento
+            return `<div class="nome-policial-item" style="font-weight:bold; color:${corSigla}; text-align:center;">${sigla}</div>`;
         }).join('');
 
         html += `<tr>
@@ -294,34 +295,29 @@ function renderizarTabela(matriz) {
             <td class="col-policial"><div class="lista-nomes">${nomesHtml}</div></td>
             <td class="col-afastamento"><div class="lista-nomes">${siglasFixasHtml}</div></td>`;
         
-        for(let d=1; d<=diasNoMes; d++) {
-            // CORREÇÃO DE DATA: Força meia-noite local para evitar erro de fuso horário
+        // Células dos dias
+        for(let d = 1; d <= diasNoMes; d++) {
+            const dataIsoCelula = `${anoAtual}-${mes.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`;
             const dataCelula = new Date(anoAtual, mes - 1, d, 0, 0, 0);
             
             let servicoDia = ''; 
             const turno = posto.regime; 
             
-            // Lógica de escala padrão do seu sistema
+            // Lógica de Escala
             if (turno === '24H' && d % 4 === 1) servicoDia = '24H';
             else if (turno === 'TA' && d % 2 !== 0) servicoDia = 'TA';
             else if (turno === 'TB' && d % 2 === 0) servicoDia = 'TB';
             else if (turno === 'ADM' && dataCelula.getDay() !== 0 && dataCelula.getDay() !== 6) servicoDia = 'ADM';
 
-            // Lógica de Siglas Dinâmicas (Mapeia cada policial no dia)
+            // SIGLAS DENTRO DA GRADE: Compara o dia atual com o array de afastamentos
             const siglasPorPolicialHtml = posto.guardas.map(guarda => {
                 let siglaParaExibir = ""; 
-                
                 if (guarda.afastamentos && guarda.afastamentos.length > 0) {
                     const encontrouAfast = guarda.afastamentos.find(a => {
-                        // Converte string do banco (YYYY-MM-DD) garantindo fuso local
-                        const inicio = new Date(a.inicio + 'T00:00:00');
-                        const fim = new Date(a.fim + 'T23:59:59');
-                        return dataCelula >= inicio && dataCelula <= fim;
+                        return dataIsoCelula >= a.inicio && dataIsoCelula <= a.fim;
                     });
                     if (encontrouAfast) siglaParaExibir = encontrouAfast.sigla; 
                 }
-                
-                // Aplica classe amarela 'tem-afastamento' se houver sigla
                 return `<div class="status-item-linha ${siglaParaExibir ? 'tem-afastamento' : ''}">${siglaParaExibir}</div>`;
             }).join('');
 
@@ -337,6 +333,7 @@ function renderizarTabela(matriz) {
     html += `</tbody></table>`;
     container.innerHTML = html;
 }
+
 
 // funçao de filtrar por inspetoria
 function aplicarFiltroGrupamento() {
@@ -414,6 +411,127 @@ function confirmarGerarPDF() {
     
     document.title = tituloOriginal;
     fecharModal();
+}
+
+
+//funçao para gerar relatorio da escala
+async function gerarRelatorioEscalaPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('l', 'mm', 'a4'); 
+    
+    // CAPTURA DE DADOS DINÂMICOS
+    const mesNome = document.getElementById('mes-selecao').options[document.getElementById('mes-selecao').selectedIndex].text;
+    
+    // Captura o nome completo do Inspetor selecionado no filtro
+    const inspetorSelect = document.getElementById('grupamento-filtro');
+    const inspetorNomeCompleto = inspetorSelect.options[inspetorSelect.selectedIndex].text.toUpperCase();
+    
+    const dataAtual = new Date().toLocaleDateString('pt-BR');
+    const ano = 2026;
+
+    // --- CABEÇALHO ---
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text("POLÍCIA MUNICIPAL DE JUAZEIRO DO NORTE - CE", 148, 12, { align: "center" });
+    doc.setFontSize(11);
+    doc.text(`ESCALA MENSAL - REFERÊNCIA: ${mesNome.toUpperCase()} / ${ano}`, 148, 18, { align: "center" });
+    doc.setTextColor(3, 3, 71); 
+    doc.text(`INSPETORIA: ${inspetorNomeCompleto}`, 148, 24, { align: "center" });
+    doc.setTextColor(0);
+
+    doc.autoTable({
+        html: '.tabela-escala',
+        startY: 30,
+        theme: 'grid',
+        styles: { fontSize: 6, cellPadding: 0.5, valign: 'middle', halign: 'center' },
+        headStyles: { fillColor: [3, 3, 71], textColor: [255, 255, 255], fontStyle: 'bold' },
+        
+        didParseCell: function(data) {
+            if (data.section === 'body' && (data.column.index === 1 || data.column.index === 2)) {
+                const rawElement = data.cell.raw;
+                if (rawElement) {
+                    const items = rawElement.querySelectorAll('.nome-policial-item');
+                    if (items.length > 0) {
+                        data.cell.text = Array.from(items).map(el => el.innerText.trim());
+                    }
+                }
+            }
+            if (data.section === 'body' && data.column.index > 2) {
+                const rawElement = data.cell.raw;
+                if (rawElement) {
+                    const turno = rawElement.querySelector('.servico-fundo-central')?.innerText.trim() || '';
+                    const siglas = Array.from(rawElement.querySelectorAll('.status-item-linha')).map(el => el.innerText.trim());
+                    data.cell.raw = { turno, siglas };
+                    data.cell.text = [""]; 
+                }
+            }
+        },
+
+        didDrawCell: function(data) {
+            if (data.section === 'body' && data.column.index > 2) {
+                const { turno, siglas } = data.cell.raw;
+                const centerX = data.cell.x + (data.cell.width / 2);
+                doc.setFontSize(5);
+                doc.setTextColor(170);
+                doc.text(turno, centerX, data.cell.y + (data.cell.height / 2) + 0.8, { align: "center" });
+                doc.setFontSize(6.2);
+                doc.setTextColor(211, 47, 47);
+                doc.setFont("helvetica", "bold");
+
+                  
+                let yPos = data.cell.y + 2.2; 
+                siglas.forEach((sigla) => {
+                    if (sigla && sigla !== "" && sigla !== "---") {
+                        doc.text(sigla, centerX, yPos, { align: "center" });
+                    }
+                    yPos += 3.2; // Sincronizado com o espaçamento das linhas de nomes
+                });
+
+                doc.setTextColor(0); 
+                doc.setFont("helvetica", "normal");
+            }
+        },
+        columnStyles: { 0: { cellWidth: 32 }, 1: { cellWidth: 38 }, 2: { cellWidth: 12 } }
+    });
+
+    // --- RODAPÉ DE ASSINATURAS ---
+    let finalY = doc.lastAutoTable.finalY + 22;
+    if (finalY > 265) { doc.addPage(); finalY = 35; }
+
+    doc.setFontSize(7.5);
+    const col1 = 50;  // Comandante
+    const col2 = 148; // Inspetor (DINÂMICO)
+    const col3 = 245; // Escalante
+
+    // 1. COMANDANTE (Fixo)
+    doc.setFont("helvetica", "bold");
+    doc.text("JULIO CESAR DOS SANTOS ALVES", col1, finalY, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.text("Comandante da Polícia Municipal", col1, finalY + 4, { align: "center" });
+    doc.text("PORTARIA Nº 0680, DE 02/04/2025", col1, finalY + 8, { align: "center" });
+
+    // 2. INSPETOR RESPONSÁVEL (DINÂMICO conforme o filtro)
+    doc.setFont("helvetica", "bold");
+    // Removemos o prefixo "INSPETOR" do nome caso ele já exista no select para não repetir
+    const nomeLimpo = inspetorNomeCompleto.replace("INSPETOR ", "");
+    doc.text(nomeLimpo, col2, finalY, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.text("INSPETOR COORDENADOR", col2, finalY + 4, { align: "center" });
+
+    // 3. ESCALANTE (Fixo)
+    doc.setFont("helvetica", "bold");
+    doc.text("AFONSO CAVALCANTE LOBO JUNIOR", col3, finalY, { align: "center" });
+    doc.setFont("helvetica", "normal");
+    doc.text("ESCALANTE - SUBINSPETOR", col3, finalY + 4, { align: "center" });
+
+    // INFO EDIÇÃO
+    doc.setFontSize(8);
+    doc.setTextColor(211, 47, 47);
+    doc.text(`Juazeiro do Norte/CE ${dataAtual}`, 285, finalY - 10, { align: "right" });
+    doc.text("2ª EDIÇÃO", 285, finalY - 6, { align: "right" });
+    doc.setTextColor(0);
+
+    doc.save(`Escala_${inspetorNomeCompleto.replace(/\s+/g, '_')}_${mesNome}.pdf`);
 }
 
     </script>
@@ -535,13 +653,13 @@ body {
     background: white;
 }
 
+/* Reduz o tamanho da fonte dentro da grade */
 table { 
     width: 100%; 
-    border-collapse: separate; /* Necessário para sticky com bordas */
+    border-collapse: separate;
     border-spacing: 0;
-    font-size: 13px; 
+    font-size: 11px; /* Reduzido de 13px para 11px */
 }
-
 th, td { 
     padding: 10px 8px; 
     border: 1px solid #eee; 
@@ -552,14 +670,8 @@ th, td {
 
 /* 1. Coluna POSTO: Fixa em 0px */
 .col-posto {
-    position: sticky !important;
-    left: 0;
-    background: #f8f9fa !important;
-    z-index: 12;
-    min-width: 120px;
-    max-width: 120px;
-    border-right: 2px solid #ddd !important;
-    text-align: left;
+    min-width: 100px; /* Reduzido de 120px */
+    max-width: 100px;
 }
 
 th.col-posto {
@@ -568,31 +680,16 @@ th.col-posto {
 
 /* 2. Coluna POLICIAIS: Fixa em 120px */
 .col-policial {
-    position: sticky !important;
-    left: 120px; 
-    background: white !important;
-    z-index: 11;
-    min-width: 180px;
-    max-width: 180px;
-    border-right: 2px solid #ddd !important;
-    text-align: left;
+    left: 100px; /* Deve acompanhar a largura da anterior */
+    min-width: 150px; /* Reduzido de 180px */
+    max-width: 150px;
 }
 
 th.col-policial {
     z-index: 39 !important;
 }
 
-/* 3. Coluna AFASTAMENTO: Fixa em 300px (120 + 180) */
-.col-afastamento {
-    position: sticky !important;
-    left: 300px;
-    background: white !important;
-    z-index: 11;
-    min-width: 100px;
-    max-width: 100px;
-    border-right: 2px solid #ddd !important;
-    text-align: center !important;
-}
+
 
 th.col-afastamento {
     z-index: 39 !important;
@@ -614,31 +711,57 @@ th {
 .status-f { background-color: var(--color-f) !important; font-weight: bold; }
 .status-adm { background-color: var(--color-adm) !important; font-weight: bold; }
 
-/* Cor Amarela para Afastamentos Computados */
+/* Estilo para a sigla na coluna fixa AFAST. */
+.nome-policial-item {
+    font-weight: bold;
+    color: #d32f2f; /* Cor vermelha para destaque */
+    text-align: center;
+}
+
+.col-afastamento {
+    left: 250px; /* Soma das duas anteriores (100 + 150) */
+    min-width: 50px;
+    max-width: 50px;
+}
+
+/* Destaque Amarelo para Afastamentos na Grade */
 .tem-afastamento {
-    background-color: #ffeb3b !important;
+   
     color: #000 !important;
     font-weight: 900 !important;
-}
-
-/* --- ALINHAMENTO INTERNO DE POLICIAIS --- */
-.nome-policial-item {
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
-    height: 30px;
-    font-size: 11px;
-    color: #333;
-    border-bottom: 1px solid #f0f0f0;
-    padding: 0 5px;
+    justify-content: center;
 }
 
-.nome-policial-item:last-child {
-    border-bottom: none;
-}
-
+/* Garante que o container da célula permita a sobreposição */
 .status-cell-container {
     position: relative;
     padding: 0 !important;
+    height: 40px;
+    min-width: 28px; /* Reduzido de 35px para 28px */
+}
+
+/* Estilo para as siglas sobrepostas na grade */
+.siglas-sobrepostas-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column; /* Alinha as siglas na mesma ordem dos nomes */
+    z-index: 10;
+}
+
+.status-item-linha {
+    height: 40px; /* DEVE ser igual ao .nome-policial-item */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
 }
 
 .servico-fundo-central {
@@ -648,22 +771,6 @@ th {
     transform: translate(-50%, -50%);
     z-index: 1;
     opacity: 0.3;
-    font-weight: bold;
-}
-
-.siglas-sobrepostas-wrapper {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-}
-
-.status-item-linha {
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
     font-weight: bold;
 }
 

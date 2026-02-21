@@ -157,4 +157,61 @@ router.delete('/:id', async (req, res) => {
     }
 });
 
+
+//ROTA NOVA PARA TRAZER RELATORIO POR MESES
+
+// ROTA PARA RELATÓRIO ESTRATÉGICO MENSAL (DADOS REAIS)
+router.get('/estatisticas/relatorio-completo', async (req, res) => {
+    const { mes } = req.query;
+    const ano = 2026; // Ano de referência do sistema
+
+    try {
+        let queryFiltro = '';
+        let params = [];
+
+        // Lógica para filtrar por mês específico ou Geral
+        if (mes !== 'GERAL') {
+            queryFiltro = 'WHERE MONTH(data_hora_ocorrencia) = ? AND YEAR(data_hora_ocorrencia) = ?';
+            params = [mes, ano];
+        } else {
+            queryFiltro = 'WHERE YEAR(data_hora_ocorrencia) = ?';
+            params = [ano];
+        }
+
+        // 1. Busca total de ocorrências
+        const [totalRows] = await db.execute(`SELECT COUNT(*) as total FROM ocorrencia ${queryFiltro}`, params);
+
+        // 2. Busca produtividade por natureza (para a tabela do PDF)
+        const [naturezaRows] = await db.execute(`
+            SELECT natureza, COUNT(*) as qtd 
+            FROM ocorrencia 
+            ${queryFiltro} 
+            GROUP BY natureza 
+            ORDER BY qtd DESC`, params);
+
+        // 3. Simulação de Prisões e Apreensões (Caso não tenha colunas específicas, usamos filtros na narrativa)
+        // Se você tiver colunas 'prisao' ou 'apreensao', substitua a lógica abaixo
+        const [prodRows] = await db.execute(`
+            SELECT 
+                SUM(CASE WHEN narrativa LIKE '%prisão%' OR narrativa LIKE '%flagrante%' THEN 1 ELSE 0 END) as totalPrisoes,
+                SUM(CASE WHEN narrativa LIKE '%apreensão%' OR narrativa LIKE '%apreendido%' THEN 1 ELSE 0 END) as totalApreensoes
+            FROM ocorrencia ${queryFiltro}`, params);
+
+        res.json({
+            success: true,
+            dados: {
+                totalOcorrencias: totalRows[0].total || 0,
+                totalPrisoes: prodRows[0].totalPrisoes || 0,
+                totalApreensoes: prodRows[0].totalApreensoes || 0,
+                naturezas: naturezaRows.map(n => [n.natureza, n.qtd]) // Formato para o autoTable
+            }
+        });
+
+    } catch (error) {
+        console.error("Erro na rota de estatísticas:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+});
+
+
 module.exports = router;
